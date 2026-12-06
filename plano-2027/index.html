@@ -1,0 +1,910 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Plano Comercial 2027</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: barra de seleção no topo, resumo do esforço logo abaixo, passos do plano em grade de cartões, barra de salvar fixa no rodapé */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface-2:#eef1f4; --ink:#14212b; --muted:#5b6b78; --line:#d9e0e6;
+  --accent:#0f5e7a; --accent-soft:#e1eef3; --input:#fff8e1; --input-line:#e8d48a; --base:#e8f0f6; --base-line:#b9cddc; --effort:#e5f2ea; --effort-ink:#1d5c38;
+  --good:#1f7a4d; --warn:#a86a00; --bad:#b3372f;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f161c; --surface:#16212a; --surface-2:#1c2a35; --ink:#e4ebf0; --muted:#93a4b1; --line:#2a3a46;
+  --accent:#5fb4d2; --accent-soft:#183544; --input:#2c2817; --input-line:#5e5326; --base:#1a2c3a; --base-line:#35536a; --effort:#16301f; --effort-ink:#8fd6a9;
+  --good:#5cc78f; --warn:#e0a640; --bad:#ec7a70; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161c; --surface:#16212a; --surface-2:#1c2a35; --ink:#e4ebf0; --muted:#93a4b1; --line:#2a3a46;
+  --accent:#5fb4d2; --accent-soft:#183544; --input:#2c2817; --input-line:#5e5326; --base:#1a2c3a; --base-line:#35536a; --effort:#16301f; --effort-ink:#8fd6a9;
+  --good:#5cc78f; --warn:#e0a640; --bad:#ec7a70; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.45}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 96px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:26px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:15px;font-weight:700}
+.sub{color:var(--muted);font-size:12.5px}
+.num{font-variant-numeric:tabular-nums}
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.pick label{display:flex;flex-direction:column;gap:4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;max-width:100%}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px}
+.tabs button{font:inherit;font-weight:600;font-size:13px;border:0;background:transparent;color:var(--muted);padding:7px 14px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.who{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:6px 0 14px}
+.who h2{font-size:21px;font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.chip.saved{background:var(--effort);color:var(--effort-ink)}
+.chip.dirty{background:var(--input);color:var(--warn)}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
+.tile .k{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.tile .v{font-family:var(--f-display);font-size:22px;font-weight:800;margin-top:2px}
+.tile .d{font-size:12px;color:var(--muted)}
+.effort{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:18px}
+.effort h2{margin-bottom:8px}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+.effort td.e{background:var(--effort);color:var(--effort-ink);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card.full{grid-column:1/-1}
+.card header{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.step{font-family:var(--f-display);font-weight:800;font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:4px 12px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.row .l{min-width:0}
+.row .l small{display:block;color:var(--muted);font-size:11.5px}
+.row .out{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.row.sec{border-bottom:1px solid var(--line);padding-top:14px;color:var(--accent)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 24px}
+.cols>div{min-width:0}
+@media (max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.row.hi .out{color:var(--accent);font-weight:800}
+input.in{font:inherit;font-variant-numeric:tabular-nums;text-align:right;width:100%;background:var(--input);color:var(--ink);border:1px solid var(--input-line);border-radius:6px;padding:5px 8px}
+.txt{font:inherit;width:100%;background:var(--input);color:var(--ink);border:1px solid var(--input-line);border-radius:6px;padding:7px 9px}
+textarea.txt{min-height:64px;resize:vertical}
+.comem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px 24px}
+@media (max-width:860px){.comem{grid-template-columns:minmax(0,1fr)}}
+.comem label{display:block;font-weight:600;margin-bottom:4px}
+.comem label small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{font:inherit;padding:6px 12px;border-radius:999px;border:1px solid var(--input-line);background:var(--surface);color:var(--ink);cursor:pointer}
+.opts button[aria-pressed="true"]{background:var(--input);border-color:var(--accent);color:var(--accent);font-weight:700}
+.comem .in{max-width:180px}
+.flag{font-size:12px;font-weight:700}
+.flag.ok{color:var(--good)} .flag.no{color:var(--bad)} .flag.mid{color:var(--warn)}
+.mix td input.in{width:84px}
+#p1 input.in{background:var(--base);border-color:var(--base-line)}
+.mix td,.mix th{padding:6px 8px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--muted);margin-bottom:14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px;border:1px solid var(--line)}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.savebar .in-wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.btn{font:inherit;font-weight:700;font-size:13.5px;border-radius:8px;padding:9px 16px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.btn:disabled{opacity:.5;cursor:default}
+.team td{cursor:pointer}
+.team tbody tr:hover td{background:var(--surface-2)}
+.team tfoot td{font-weight:700;border-top:2px solid var(--line)}
+.msg{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;color:var(--muted)}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+input.lin{font:inherit;font-variant-numeric:tabular-nums;text-align:right;width:120px;background:var(--input);color:var(--ink);border:1px solid var(--input-line);border-radius:6px;padding:5px 8px}
+input.lin.follow{border-style:dashed}
+select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color:var(--input-line)}
+.ltbl td,.ltbl th{padding:7px 10px}
+.ltbl td.plan{color:var(--accent);font-weight:600}
+.ltbl td small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;white-space:normal}
+.ltbl td:first-child{white-space:normal;min-width:200px}
+.ltbl tr.tot td{font-weight:800;border-top:2px solid var(--line)}
+@media (max-width:640px){#lScore .ltbl td:first-child{min-width:130px}#lScore .ltbl td,#lScore .ltbl th{padding:7px 6px}}
+.cat{display:inline-block;font-family:var(--f-display);font-weight:800;font-size:12px;padding:2px 9px;border-radius:6px;background:var(--accent-soft);color:var(--accent)}
+.path{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.path .arr{color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.prio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media (max-width:860px){.prio{grid-template-columns:minmax(0,1fr)}}
+.prio label,.lfield label{display:block;font-weight:600;margin-bottom:4px}
+.prio label small,.lfield label small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.lfield{margin-bottom:16px}
+.pdi-h{font-family:var(--f-display);font-weight:800;font-size:13px;color:var(--accent);margin:4px 0 8px;text-transform:uppercase;letter-spacing:.05em}
+.pdi-intro{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.fo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px;margin-bottom:18px}
+.fo .txt{margin-bottom:6px}
+.objs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.obj{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface-2);min-width:0}
+.obj label{display:block;font-size:12px;font-weight:600;margin:8px 0 3px}
+.obj label:first-child{margin-top:0}
+.obj-t{font-family:var(--f-display);font-weight:800;font-size:14px;margin-bottom:6px}
+.ltbl.suc td{white-space:normal}.ltbl.suc td:nth-child(2){min-width:190px}.ltbl.suc td:nth-child(3){min-width:240px}
+.ex{margin-top:6px;font-size:13px;background:var(--surface-2);border-radius:10px;padding:10px 14px}.ex summary{cursor:pointer;font-weight:700;color:var(--accent)}.ex p{margin:8px 0}
+.obj select.txt{padding:6px 8px}
+.obj .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+@media (max-width:860px){.fo,.objs{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.summary{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:440px){.row{grid-template-columns:minmax(0,1fr) 120px}.tile .v{font-size:19px}}
+.afield label{display:block;font-weight:600;margin-bottom:4px}
+.afield label small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.acomp td:first-child{white-space:normal;min-width:240px}
+.acomp select.txt,.aq select.txt{width:auto;min-width:170px;padding:5px 8px}
+.acomp tr.asec td{color:var(--accent);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;padding-top:14px;text-align:left}
+.aq td:last-child{min-width:260px;white-space:normal}
+.team tr.sel td{background:var(--accent-soft)}
+#viewAssist .card>header .btn{margin-left:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#tabEquipe,#tabLider,#tabAssist{display:none}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <a class="sub" href="../index.html" style="text-decoration:none;color:var(--accent);font-weight:600">← Rotina Comercial</a>
+      <h1>Plano Comercial 2027</h1>
+      <div class="sub" id="asof">Ponto de partida: números do Louro</div>
+    </div>
+    <div class="pick">
+      <label for="selEq">Equipe<select id="selEq"></select></label>
+      <label for="selAdv" id="lblAdv">Assessor<select id="selAdv"></select></label>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="tabPlano" aria-selected="true">Plano do assessor</button>
+        <button role="tab" id="tabEquipe" aria-selected="false">Visão da equipe</button>
+        <button role="tab" id="tabLider" aria-selected="false">Plano do líder</button>
+        <button role="tab" id="tabAssist" aria-selected="false">PDI dos assistentes</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="sbWarn" class="msg" hidden style="margin-bottom:12px;color:var(--warn)"></div>
+  <div id="loading" class="msg">Carregando os números dos assessores…</div>
+
+  <section id="viewPlano" hidden>
+    <div class="who"><h2 id="advName"></h2><span class="sub" id="advTeam"></span><span class="chip" id="status">Sugestão inicial</span></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--base)"></span>Ponto de partida: vem do Louro, ajuste só se estiver errado</span>
+      <span><span class="sw" style="background:var(--input)"></span>Seu planejamento: preencha suas metas</span>
+      <span><span class="sw" style="background:var(--surface)"></span>Cálculo automático</span>
+    </div>
+    <div class="summary" id="tiles"></div>
+    <div class="grid">
+      <div class="card"><header><span class="step">Passo 1</span><h2>Ponto de partida</h2></header><div id="p1"></div></div>
+      <div class="card"><header><span class="step">Passo 2</span><h2>Objetivos 2027</h2></header><div id="p2"></div></div>
+      <div class="card full"><header><span class="step">Passo 3</span><h2>Cross-sell: seguros e consórcio</h2></header><div id="p3" class="cols"></div></div>
+      <div class="card full"><header><span class="step">Passo 4</span><h2>Se você entregar os objetivos de 2027, como vai comemorar?</h2></header><div id="p4"></div></div>
+    </div>
+  </section>
+
+  <section id="viewEquipe" hidden>
+    <div class="who"><h2 id="eqName"></h2><span class="sub" id="eqCount"></span></div>
+    <div class="tbl-wrap card" style="padding:4px 8px"><table class="team" id="teamTbl"></table></div>
+    <div class="note">Clique num assessor para abrir o plano. "Sugestão" quer dizer que o plano ainda não foi salvo e mostra as premissas iniciais.</div>
+  </section>
+
+  <section id="viewLider" hidden>
+    <div class="who"><h2 id="lName"></h2><span class="sub" id="lTeam"></span><span class="chip" id="lStatus">Sugestão inicial</span></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--input)"></span>Sua meta: começa com a soma dos planos dos assessores (borda tracejada) e vira sua quando você muda</span>
+      <span><span class="sw" style="background:var(--accent-soft)"></span>Soma dos planos: atualiza sozinha quando um assessor salva</span>
+    </div>
+    <div class="summary" id="lTiles"></div>
+    <div class="grid">
+      <div class="card full"><header><span class="step">Passo 1</span><h2>Da equipe de hoje à meta de dez/2027</h2></header><div class="tbl-wrap"><table class="ltbl" id="lMetas"></table></div><div class="note" id="lMetasNote"></div></div>
+      <div class="card"><header><span class="step">Passo 2</span><h2>Pontuação e categoria</h2></header><div id="lScore"></div></div>
+      <div class="card"><header><span class="step">Passo 3</span><h2>Sua remuneração em 2027</h2></header><div id="lRem"></div></div>
+      <div class="card full"><header><span class="step">Passo 4</span><h2>Sua carteira: menos clientes, ticket médio maior</h2></header><div id="lCart" class="cols"></div></div>
+      <div class="card full"><header><span class="step">Passo 5</span><h2>Seu PDI de 2027</h2></header><div id="lAcao"></div></div>
+      <div class="card full"><header><span class="step">Passo 6</span><h2>Se a equipe entregar, como você vai comemorar?</h2></header><div id="lComem"></div></div>
+    </div>
+  </section>
+  <section id="viewAssist" hidden>
+    <div class="who"><h2>PDI dos assistentes</h2><span class="sub">Daily Banker e Middle Office · um PDI por assistente, feito pelo líder junto com ele</span></div>
+    <div class="card" style="margin-bottom:14px"><header><h2>Time de assistentes</h2><span class="sub" id="aCount"></span><button class="btn" id="btnANew">Novo PDI</button></header>
+      <div class="tbl-wrap"><table class="team" id="aList"></table></div>
+      <div class="note">Clique num nome para abrir o PDI.</div></div>
+    <div id="aPdi" hidden>
+      <div class="who"><h2 id="aName"></h2><span class="chip" id="aStatus">Novo</span></div>
+      <div class="grid">
+        <div class="card full"><header><span class="step">Passo 1</span><h2>Quem é e onde está hoje</h2></header><div id="aP1"></div></div>
+        <div class="card full"><header><span class="step">Passo 2</span><h2>Competências: hoje e meta de dez/2027</h2></header><div id="aP2"></div></div>
+        <div class="card full"><header><span class="step">Passo 3</span><h2>Objetivos de desenvolvimento</h2></header><div id="aP3"></div></div>
+        <div class="card full"><header><span class="step">Passo 4</span><h2>Carreira: qual o próximo passo</h2></header><div id="aP4"></div></div>
+        <div class="card full"><header><span class="step">Passo 5</span><h2>Acompanhamento ao longo de 2027</h2></header><div id="aP5"></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="savebar" id="savebar" hidden>
+  <div class="in-wrap">
+    <span class="sub" id="saveInfo">As alterações ficam só nesta tela até você salvar.</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="btnReset">Voltar às sugestões</button>
+      <button class="btn primary" id="btnSave">Salvar plano</button>
+    </div>
+  </div>
+</div>
+<div class="savebar" id="savebarL" hidden>
+  <div class="in-wrap">
+    <span class="sub" id="lSaveInfo">As alterações ficam só nesta tela até você salvar.</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="btnLReset">Voltar à soma dos planos</button>
+      <button class="btn primary" id="btnLSave">Salvar plano do líder</button>
+    </div>
+  </div>
+</div>
+<div class="savebar" id="savebarA" hidden>
+  <div class="in-wrap">
+    <span class="sub" id="aSaveInfo"></span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="btnAReset">Descartar alterações</button>
+      <button class="btn primary" id="btnASave">Salvar PDI</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+const CLASSES=[["Renda Fixa (Emissão Bancária / FGC)",.005],["Renda Fixa Crédito Privado (inclui LF)",.014],["Títulos Públicos",.002],["Tesouro Direto",0],
+ ["Renda Variável",.006],["Fundos",.003],["Previdência",.004],["COE / Produto Estruturado",.03],["Offshore (Avenue / XP Intl / US)",.005],["Saldo em Conta",0]];
+const $=id=>document.getElementById(id);
+const brl=v=>(isFinite(v)?v:0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",maximumFractionDigits:0});
+const mi=v=>"R$ "+(v/1e6).toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1})+" mi";
+const pct=(v,d=1)=>(isFinite(v)?v*100:0).toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d})+"%";
+const int=v=>Math.round(isFinite(v)?v:0).toLocaleString("pt-BR");
+const ceil=v=>(isFinite(v)&&v>0)?Math.ceil(v-1e-9):0;
+const parseNum=s=>{s=String(s).trim().replace(/[R$\s%]/g,"");if(s.includes(","))s=s.replace(/\./g,"").replace(",",".");else if((s.match(/\./g)||[]).length>1||/\.\d{3}$/.test(s))s=s.replace(/\./g,"");const n=parseFloat(s);return isFinite(n)?n:null};
+
+let BASE=null, ADV={}, PLANS={}, cur=null, inputs=null, dirty=false, db=null, user=null, canWrite=true, view="plano";
+
+const sowOk=a=>a.sow>=.05;   // abaixo de 5% o patrimônio declarado quase certamente está desatualizado
+function defaults(a){
+  const mixRoa0=CLASSES.map(c=>c[1]); const rm=a.mix.reduce((s,x,i)=>s+x*mixRoa0[i],0);
+  const roa=a.roa>0?a.roa:((BASE&&BASE.roaMed)||.005);   // sem receita ainda: ROA mediano do escritório
+  const cal=rm>0?roa/rm:1;
+  const recAlvo=a.roa>0?Math.round(a.net*roa/12*1.25/1000)*1000:Math.round((a.net+500000*12)*roa/12/100)*100;   // início de carteira: R$ 500 mil/mês de captação
+  const payout=.4, remAlvo=Math.round(recAlvo*payout/100)*100;   // meta é o que fica com o assessor; a receita do escritório sai dela
+  return {net:a.net,cli:a.cli,sow:sowOk(a)?a.sow:.35,churn:.01,roa,payout,h:12,remAlvo,roaAlvo:roa,pctBase:.4,
+    fpPct:a.cli?Math.min((a.fpN||0)/a.cli,1):0,msv:a.msv||0,fpMeta:.5,msvMeta:.8,sau:a.sau||0,sauMeta:.6,pa:0,carta:0,comTipo:"",comDesc:"",comValor:0,comQuando:"",feePct:a.fee||0,feeMeta:Math.min(Math.round(((a.fee||0)+.1)*100)/100,1),weaPct:a.wea||0,weaMeta:Math.min(Math.round(((a.wea||0)+.1)*100)/100,1),
+    t1:.5,t2:.6,t3:.8,t4:.9,ticket:300000,f1:.8,f2:.6,tkF:null,
+    mixRoa:mixRoa0.map(r=>Math.round(r*cal*1e5)/1e5),mixAloc:a.mix.slice()};
+}
+function calc(x,a){
+  const r={};
+  r.pot=x.sow>0?x.net/x.sow-x.net:0; r.tkp=x.cli>0?r.pot/x.cli:0;
+  r.chm=x.net*x.churn; r.chp=r.chm*x.h; r.recAtual=x.net*x.roa/12; r.remAtual=r.recAtual*x.payout; r.remAlvo=x.remAlvo; r.recAlvo=x.payout>0?x.remAlvo/x.payout:0;
+  r.netAlvo=x.roaAlvo>0?r.recAlvo*12/x.roaAlvo:0;
+  r.fpFazer=ceil((x.fpMeta-x.fpPct)*x.cli); r.fpMes=ceil(r.fpFazer/x.h);
+  r.segAno=x.pa*.5*.8*x.payout; r.consAno=x.carta*.04*.8*x.payout; r.seg=r.segAno/12; r.cons=r.consAno/12; r.remTotal=r.remAlvo+r.seg+r.cons; r.capMes=x.h>0?(r.netAlvo-x.net)/x.h:0;
+  r.capPer=r.capMes*x.h+r.chp; r.capBase=r.capPer*x.pctBase; r.capNovo=r.capPer-r.capBase;
+  r.nnm=a.nnm; r.ritmo=a.nnm>0?r.capMes/a.nnm:null;
+  r.ativPer=x.ticket>0?Math.max(r.capNovo,0)/x.ticket:0; r.ativMes=ceil(r.ativPer/x.h);
+  r.contas=ceil(r.ativMes/x.t4); r.prop=ceil(r.contas/x.t3); r.diag=ceil(r.prop/x.t2); r.conex=ceil(r.diag/x.t1);
+  r.conv=r.conex?r.ativMes/r.conex:0;
+  r.tkFauto=Math.min(r.tkp,1e6); r.tkF=x.tkF??r.tkFauto;
+  r.ativF=r.tkF>0?Math.max(r.capBase,0)/r.tkF:0; r.ativFm=ceil(r.ativF/x.h); r.propF=ceil(r.ativFm/x.f2); r.map=ceil(r.propF/x.f1);
+  r.mapRatio=x.cli?r.map*x.h/x.cli:0; r.farmOk=r.map*x.h<=x.cli*2;
+  const sa=x.mixAloc.reduce((s,v)=>s+v,0); r.alocSum=sa;
+  r.roaMix=sa>0?x.mixAloc.reduce((s,v,i)=>s+v*x.mixRoa[i],0)/sa:0;
+  r.recMix=r.netAlvo*x.mixAloc.reduce((s,v,i)=>s+v*x.mixRoa[i],0)/12;
+  return r;
+}
+
+/* ---------- campos */
+const FMT={brl:{show:v=>v==null?"":Math.round(v).toLocaleString("pt-BR"),read:v=>v},pct:{show:v=>v==null?"":(v*100).toLocaleString("pt-BR",{maximumFractionDigits:2}),read:v=>v/100},int:{show:v=>v==null?"":Math.round(v).toLocaleString("pt-BR"),read:v=>v}};
+function inp(key,kind,idx){
+  const v=idx==null?inputs[key]:inputs[key][idx];
+  const id="in_"+key+(idx==null?"":"_"+idx);
+  return `<input class="in" id="${id}" data-k="${key}" data-i="${idx??""}" data-kind="${kind}" inputmode="decimal" value="${FMT[kind].show(v)}">`;
+}
+function row(label,hint,content,cls=""){return `<div class="row ${cls}"><div class="l">${label}${hint?`<small>${hint}</small>`:""}</div><div class="${content.startsWith("<input")?"":"out"}">${content}</div></div>`}
+
+function render(){
+  const a=ADV[cur], x=inputs, r=calc(x,a);
+  $("advName").textContent=a.n; $("advTeam").textContent=a.e;
+  // tiles
+  const rit=r.ritmo==null?"2026 sem captação positiva":r.ritmo.toLocaleString("pt-BR",{maximumFractionDigits:1})+"x a média de 2026";
+  $("tiles").innerHTML=[
+    ["Sua remuneração alvo dez/27",brl(r.remTotal),"Hoje: "+brl(r.remAtual)+(r.seg+r.cons>0?" · Inclui "+brl(r.seg+r.cons)+" de seguros e consórcio":" · Receita do escritório: "+brl(r.recAlvo))],
+    ["NET alvo dez/27",mi(r.netAlvo),"Hoje: "+mi(x.net)],
+    ["Captação líquida que precisa por mês",brl(r.capMes),"Sua média em 2026: "+brl(r.nnm)+"/mês"+(r.ritmo==null?" · 2026 sem captação positiva":" · "+rit)]
+  ].map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v num">${t[1]}</div><div class="d">${t[2]}</div></div>`).join("");
+  $("p1").innerHTML=
+    row("NET atual","Louro, foto de "+(a.foto||"outubro/2026")+(a.foto?" (sem carteira em outubro)":""),inp("net","brl"))+
+    row("Clientes","Louro, foto de "+(a.foto||"outubro/2026"),inp("cli","int"))+
+    row("% da base com planejamento financeiro (FP)",(a.fpN||0)+" FPs criados por você na planilha de FP de "+((BASE&&BASE.refFp)?new Date(BASE.refFp+"T12:00:00").toLocaleDateString("pt-BR"):"out/2026")+" ÷ clientes",inp("fpPct","pct"))+
+    row("Modelo de Servir atual",a.msv?"Índice médio dos seus clientes em outubro/2026 (Louro)":"Sem índice no Louro em outubro",inp("msv","pct"))+
+    row("Saúde do Cliente atual",a.sau?"Índice médio dos seus clientes em outubro/2026 (Louro)":"Sem índice no Louro em outubro",inp("sau","pct"))+
+    row("% do NET em Fee Fixo","Contas com Fee Fixo ativo ÷ NET (Louro, posição de 29/10/2026)",inp("feePct","pct"))+
+    row("% do NET no Wealth","NET das contas no Wealth XP ÷ NET (Louro, foto de outubro/2026)",inp("weaPct","pct"))+
+    row("SoW atual (%)",sowOk(a)?"NET ÷ patrimônio declarado pelos clientes (Positivador, foto de "+(a.foto||"outubro/2026")+"). Corrija se o cadastro estiver desatualizado":a.sow?"O cadastro dá "+pct(a.sow)+", baixo demais para ser real (patrimônio declarado desatualizado). Usando 35% como sugestão":"Sem patrimônio declarado no cadastro. Usando 35% como sugestão",inp("sow","pct"))+
+    row("Potencial dentro da base","Patrimônio dos clientes fora da XP",brl(r.pot))+
+    row("Ticket potencial por cliente","",brl(r.tkp))+
+    row("Churn esperado (% do NET por mês)","Referência: KPI de churn PF de 1%",inp("churn","pct"))+
+    row("Churn no período","",brl(r.chp))+
+    row("ROA atual (% a.a.)",a.roa>0?"Receita jul–out/2026 anualizada ÷ custódia média":"Ainda sem receita: usa o ROA mediano do escritório",inp("roa","pct"))+
+    row("Receita mensal atual do escritório","NET × ROA ÷ 12, antes do seu payout",brl(r.recAtual))+
+    row("Seu payout (%)","Parte da receita que fica com você, já descontados os impostos. Sugestão: 40%, ajuste para o seu",inp("payout","pct"))+
+    row("Sua remuneração mensal hoje","Receita do escritório × payout",brl(r.remAtual),"hi");
+  $("p2").innerHTML=
+    row("Horizonte (meses)","Jan a dez/2027",inp("h","int"))+
+    row("Quanto você quer ganhar por mês em dez/2027",a.roa>0?"No seu bolso, depois do payout. Sugestão: hoje + 25%":"No seu bolso, depois do payout. Sugestão para início de carteira: captar R$ 500 mil por mês",inp("remAlvo","brl"))+
+    row("Receita do escritório necessária","Sua meta ÷ seu payout",brl(r.recAlvo),"hi")+
+    row("ROA alvo (% a.a.)","Começa igual ao atual. <b style=\"color:var(--accent)\">Objetivo do escritório: 0,55%</b>",inp("roaAlvo","pct"))+
+    row("NET necessário em dez/2027","",brl(r.netAlvo),"hi")+
+    row("Captação líquida por mês","",brl(r.capMes),"hi")+
+    row("Captação no período, repondo o churn","É o que os funis precisam trazer",brl(r.capPer))+
+    row("% da captação vinda da base","O resto vem de clientes novos",inp("pctBase","pct"))+
+    row("Captação da base (Farmer)","",brl(r.capBase))+
+    row("Captação de clientes novos (Hunter)","",brl(r.capNovo))+
+    row("Captação líquida média por mês em 2026","Jan–out, NNM como no BI",brl(r.nnm))+
+    row("Ritmo pedido vs 2026","",r.ritmo==null?'<span class="flag mid">2026 sem captação positiva</span>':`<span class="flag ${r.ritmo>2?"no":r.ritmo>1.3?"mid":"ok"}">${r.ritmo.toLocaleString("pt-BR",{maximumFractionDigits:1})}x</span>`)+
+    `<div class="row sec"><div class="l"><b>Objetivos Alta Vista</b></div><div></div></div>`+
+    row("Planejamento financeiro hoje","Clientes com FP (do passo 1)",pct(x.fpPct)+" · "+int(x.fpPct*x.cli)+" FPs")+
+    row("% da base com FP em dez/2027","Meta do escritório: 50%",inp("fpMeta","pct"))+
+    row("Planejamento financeiro em dez/2027","",pct(Math.max(x.fpMeta,x.fpPct))+" · "+int(Math.max(x.fpMeta,x.fpPct)*x.cli)+" FPs","hi")+
+    row("FPs a entregar em 2027","",r.fpFazer>0?int(r.fpFazer)+" ("+int(r.fpMes)+" por mês)":'<span class="flag ok">Meta já atingida</span>')+
+    row("Modelo de Servir hoje",x.msv?"Do passo 1":"Sem índice no Louro em outubro: preencha no passo 1",x.msv?pct(x.msv):'<span class="flag mid">Sem dado</span>')+
+    row("Modelo de Servir em dez/2027","Meta do escritório: 80%",inp("msvMeta","pct"))+
+    row("Evolução a entregar em 2027","",x.msv>=x.msvMeta?'<span class="flag ok">Meta já atingida</span>':x.msv?pct(x.msv)+" → "+pct(x.msvMeta)+" (+"+((x.msvMeta-x.msv)*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+" pontos)":"Preencha o índice atual","hi")+
+    row("Fee Fixo hoje","% do NET (do passo 1)",pct(x.feePct)+" · "+mi(x.feePct*x.net))+
+    row("% do NET em Fee Fixo em dez/2027","Sugestão: +10 pontos sobre hoje. Defina com o líder",inp("feeMeta","pct"))+
+    row("NET em Fee Fixo em dez/2027","% meta × NET necessário",mi(Math.max(x.feeMeta,x.feePct)*r.netAlvo),"hi")+
+    row("Evolução a entregar em 2027","",x.feePct>=x.feeMeta?'<span class="flag ok">Meta já atingida</span>':pct(x.feePct)+" → "+pct(x.feeMeta)+" (+"+((x.feeMeta-x.feePct)*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+" pontos)","hi")+
+    row("Wealth hoje","% do NET (do passo 1)",pct(x.weaPct)+" · "+mi(x.weaPct*x.net))+
+    row("% do NET no Wealth em dez/2027","Sugestão: +10 pontos sobre hoje. Defina com o líder",inp("weaMeta","pct"))+
+    row("NET no Wealth em dez/2027","% meta × NET necessário",mi(Math.max(x.weaMeta,x.weaPct)*r.netAlvo),"hi")+
+    row("Evolução a entregar em 2027","",x.weaPct>=x.weaMeta?'<span class="flag ok">Meta já atingida</span>':pct(x.weaPct)+" → "+pct(x.weaMeta)+" (+"+((x.weaMeta-x.weaPct)*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+" pontos)","hi")+
+    row("Saúde do Cliente hoje",x.sau?"Do passo 1":"Sem índice no Louro em outubro: preencha no passo 1",x.sau?pct(x.sau):'<span class="flag mid">Sem dado</span>')+
+    row("Saúde do Cliente em dez/2027","Meta do escritório: 60 para todos os assessores",inp("sauMeta","pct"))+
+    row("Evolução a entregar em 2027","",x.sau>=x.sauMeta?'<span class="flag ok">Meta já atingida</span>':x.sau?pct(x.sau)+" → "+pct(x.sauMeta)+" (+"+((x.sauMeta-x.sau)*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+" pontos)":"Preencha o índice atual","hi");
+  $("p3").innerHTML=
+    `<div>`+
+    row("Seguros: prêmio anual (PA) emitido em 2027","Total do ano",inp("pa","brl"))+
+    row("Comissão de seguros no ano","PA × 50% × 80% × seu payout",brl(r.segAno))+
+    row("Comissão de seguros por mês","Comissão do ano ÷ 12",brl(r.seg))+
+    `</div><div>`+
+    row("Consórcio: valor de carta vendido em 2027","Total do ano",inp("carta","brl"))+
+    row("Comissão de consórcio no ano","Carta × 4% × 80% × seu payout",brl(r.consAno))+
+    row("Comissão de consórcio por mês","Comissão do ano ÷ 12",brl(r.cons))+
+    `</div><div class="tot">`+
+    row("Remuneração com investimentos","Meta do passo 2",brl(r.remAlvo))+
+    row("Remuneração total por mês","Investimentos + seguros + consórcio",brl(r.remTotal),"hi")+
+    row("Remuneração total no ano","",brl(r.remTotal*12),"hi")+
+    `</div>`;
+  const tipos=["Viagem","Experiência","Compra"];
+  $("p4").innerHTML=`<div class="comem">
+    <div>
+      <label>O que vai ser<small>Pergunta do líder para o assessor</small></label>
+      <div class="opts">${tipos.map(t=>`<button type="button" data-tipo="${t}" aria-pressed="${x.comTipo===t}">${t}</button>`).join("")}</div>    </div>
+    <div>
+      <label for="t_comDesc">Descreva a comemoração<small>Seja específico: destino, com quem, o que vai comprar</small></label>
+      <textarea class="txt" id="t_comDesc" data-t="comDesc" placeholder="Ex.: 10 dias no Japão com a família em janeiro de 2028">${esc(x.comDesc)}</textarea>
+      <label for="t_comQuando" style="margin-top:14px">Quando</label>
+      <input class="txt" id="t_comQuando" data-t="comQuando" placeholder="Ex.: janeiro de 2028" value="${esc(x.comQuando)}">
+    </div>
+  </div>`;
+  renderStatus();
+}
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.addEventListener("input",e=>{const el=e.target; if(!el.dataset||!el.dataset.t||!inputs)return; inputs[el.dataset.t]=el.value; dirty=true; renderStatus();});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tipo]"); if(!b||!inputs)return; const t=b.dataset.tipo; inputs.comTipo=inputs.comTipo===t?"":t; dirty=true; render();});
+function renderStatus(){
+  const p=PLANS[cur], st=$("status"), info=$("saveInfo");
+  st.className="chip"+(dirty?" dirty":p?" saved":"");
+  st.textContent=dirty?"Alterações não salvas":p?"Plano salvo":"Sugestão inicial";
+  if(!canWrite){info.textContent="Você pode simular, mas não tem permissão para salvar neste plano.";}
+  else if(dirty) info.textContent="As alterações ficam só nesta tela até você salvar.";
+  else if(p){info.textContent="Salvo em "+new Date(p.updatedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+(p._who?" por "+p._who:"");}
+  else info.textContent="Este plano ainda mostra as premissas sugeridas.";
+  $("btnSave").disabled=!canWrite||!dirty;
+}
+async function resolveWho(){
+  if(!user)return; const ids=[...new Set(Object.values(PLANS).map(p=>p.updatedBy).filter(Boolean))]; if(!ids.length)return;
+  try{const ps=await user.profiles(ids);Object.values(PLANS).forEach(p=>{p._who=(ps[p.updatedBy]&&ps[p.updatedBy].name)||""});}catch(e){}
+  if(view==="plano"&&cur)renderStatus();
+}
+
+document.addEventListener("change",e=>{
+  const el=e.target; if(!el.classList.contains("in"))return;
+  const k=el.dataset.k, i=el.dataset.i, kind=el.dataset.kind; let n=parseNum(el.value);
+  if(n==null){ if(k==="tkF"){inputs.tkF=null;} render(); return;}
+  n=FMT[kind].read(n);
+  if(k==="h"||k==="cli") n=Math.max(1,Math.round(n));
+  if(i==="")inputs[k]=n; else inputs[k][+i]=n;
+  dirty=true;
+  setTimeout(()=>{ // espera o foco ir para o próximo campo, recalcula e devolve o foco
+    const a=document.activeElement, fid=a&&a.classList&&(a.classList.contains("in")||a.classList.contains("txt"))?a.id:null, sel=fid?[a.selectionStart,a.selectionEnd]:null;
+    render(); if(fid){const f=$(fid); if(f){f.focus(); try{f.setSelectionRange(0,f.value.length)}catch(_){}}}
+  },0);
+});
+
+/* ---------- seleção */
+function teams(){return [...new Set(Object.values(ADV).map(a=>a.e))].sort((a,b)=>a.localeCompare(b,"pt-BR"))}
+function advsOf(t){return Object.entries(ADV).filter(([,a])=>a.e===t).sort((x,y)=>x[1].n.localeCompare(y[1].n,"pt-BR"))}
+function fillAdv(t){$("selAdv").innerHTML=advsOf(t).map(([id,a])=>`<option value="${id}">${a.n}</option>`).join("")}
+function openAdv(id,{push=true}={}){
+  if(!ADV[id])return; if(dirty&&cur&&cur!==id&&!guard())return;
+  cur=id; const a=ADV[id];
+  $("selEq").value=a.e; fillAdv(a.e); $("selAdv").value=id;
+  inputs=loadInputs(id); dirty=false;
+  if(push&&location.hash!=="#"+id)history.replaceState(null,"","#"+id);
+  setView("plano");
+}
+let pendingLeave=null;
+function guard(){ // sem confirm(): avisa e pede um segundo clique
+  if(pendingLeave&&Date.now()-pendingLeave<6000){pendingLeave=null;return true}
+  pendingLeave=Date.now(); $("saveInfo").textContent="Há alterações não salvas. Salve, ou escolha de novo para descartar."; $("selEq").value=ADV[cur].e; fillAdv(ADV[cur].e); $("selAdv").value=cur; return false;
+}
+function loadInputs(id){
+  const d=defaults(ADV[id]), p=PLANS[id];
+  if(p&&p.inputs){const s=p.inputs; for(const k in d){ if(s[k]!==undefined){ if(Array.isArray(d[k])){ if(Array.isArray(s[k])&&s[k].length===d[k].length) d[k]=s[k].slice(); } else d[k]=s[k]; } } }
+  return d;
+}
+const SO_ASSESSOR=true;
+function setView(v){
+  if(SO_ASSESSOR&&v!=="plano"){ if(!cur){const f=advsOf($("selEq").value||teams()[0])[0]; if(f)openAdv(f[0]); return} v="plano"; }
+  if(view==="assist"&&v!=="assist"&&adirty){ if(!(aPending&&Date.now()-aPending<6000)){aPending=Date.now(); $("aSaveInfo").textContent="Há alterações não salvas no PDI. Salve, ou clique de novo para descartar."; return} aPending=0; adirty=false; }
+  view=v; $("tabPlano").setAttribute("aria-selected",v==="plano"); $("tabEquipe").setAttribute("aria-selected",v==="equipe"); $("tabLider").setAttribute("aria-selected",v==="lider"); $("tabAssist").setAttribute("aria-selected",v==="assist");
+  $("viewPlano").hidden=v!=="plano"; $("viewEquipe").hidden=v!=="equipe"; $("viewLider").hidden=v!=="lider"; $("viewAssist").hidden=v!=="assist"; $("savebar").hidden=v!=="plano"; $("savebarL").hidden=v!=="lider"; $("savebarA").hidden=v!=="assist"||!acur; $("lblAdv").hidden=v==="lider"||v==="assist"; $("selEq").parentElement.hidden=v==="assist";
+  if(v==="plano")render(); else if(v==="lider")renderLider(); else if(v==="assist")renderA(); else renderTeam();
+}
+function renderTeam(){
+  const t=$("selEq").value, list=advsOf(t); $("eqName").textContent=t;
+  const saved=list.filter(([id])=>PLANS[id]).length; $("eqCount").textContent=`${list.length} assessores · ${saved} planos salvos`;
+  let T={net:0,netA:0,rec:0,recA:0,cap:0,con:0};
+  const rows=list.map(([id,a])=>{const x=loadInputs(id), r=calc(x,a); T.net+=x.net;T.netA+=r.netAlvo;T.rec+=r.recAtual;T.recA+=r.recAlvo;T.cap+=r.capMes;
+    const p=PLANS[id];
+    return `<tr data-id="${id}" tabindex="0"><td>${a.n}</td><td class="num">${mi(x.net)}</td><td class="num">${mi(r.netAlvo)}</td><td class="num">${brl(r.recAtual)}</td><td class="num">${brl(r.recAlvo)}</td><td class="num">${brl(r.capMes)}</td><td>${x.comTipo||x.comDesc?esc((x.comTipo?x.comTipo+(x.comDesc?": ":""):"")+(x.comDesc.length>60?x.comDesc.slice(0,60)+"…":x.comDesc)):'<span class="sub">A perguntar</span>'}</td><td><span class="chip ${p?"saved":""}">${p?"Salvo":"Sugestão"}</span></td></tr>`}).join("");
+  $("teamTbl").innerHTML=`<thead><tr><th>Assessor</th><th>NET hoje</th><th>NET alvo dez/27</th><th>Receita/mês hoje</th><th>Receita/mês alvo</th><th>Captação/mês</th><th>Comemoração</th><th>Status</th></tr></thead><tbody>${rows}</tbody>
+   <tfoot><tr><td>Equipe</td><td class="num">${mi(T.net)}</td><td class="num">${mi(T.netA)}</td><td class="num">${brl(T.rec)}</td><td class="num">${brl(T.recA)}</td><td class="num">${brl(T.cap)}</td><td></td><td></td></tr></tfoot>`;
+}
+$("teamTbl").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr)openAdv(tr.dataset.id)});
+$("teamTbl").addEventListener("keydown",e=>{const tr=e.target.closest("tr[data-id]");if(tr&&e.key==="Enter")openAdv(tr.dataset.id)});
+$("selEq").addEventListener("change",()=>{const t=$("selEq").value; if(view==="lider"){openLider(t);return} if(view==="equipe"){ if(dirty&&!guard())return; dirty=false; fillAdv(t); renderTeam(); } else { const first=advsOf(t)[0]; if(first)openAdv(first[0]); }});
+$("selAdv").addEventListener("change",()=>openAdv($("selAdv").value));
+$("tabPlano").addEventListener("click",()=>{ if(!cur||ADV[cur].e!==$("selEq").value){const f=advsOf($("selEq").value)[0]; if(f)openAdv(f[0]); } else setView("plano")});
+$("tabEquipe").addEventListener("click",()=>setView("equipe"));
+window.addEventListener("hashchange",()=>{const id=location.hash.slice(1); if(id.startsWith("assist")){openA(id.slice(7)||null,{push:false});return} if(id.startsWith("lider-")){const t=teamBySlug(id.slice(6)); if(t&&(t!==lcur||view!=="lider"))openLider(t,{push:false}); return} if(id&&id!==cur&&ADV[id])openAdv(id,{push:false})});
+
+let resetArm=0;
+$("btnReset").addEventListener("click",()=>{
+  if(Date.now()-resetArm>5000){resetArm=Date.now();$("btnReset").textContent="Clique de novo para confirmar";setTimeout(()=>{$("btnReset").textContent="Voltar às sugestões"},5000);return}
+  resetArm=0;$("btnReset").textContent="Voltar às sugestões"; inputs=defaults(ADV[cur]); dirty=true; render();
+});
+$("btnSave").addEventListener("click",async()=>{
+  if(!db||!dirty)return; const id=cur, btn=$("btnSave"); btn.disabled=true; btn.textContent="Salvando…";
+  const data={inputs:JSON.parse(JSON.stringify(inputs)),nome:ADV[id].n,equipe:ADV[id].e,updatedAt:Date.now()};
+  try{ if(user){try{data.updatedBy=await user.id()}catch(e){}} await db.doc("planos/"+id).set(data); PLANS[id]=Object.assign({},data,{_who:PLANS[id]&&PLANS[id]._who}); if(id===cur)dirty=false; btn.textContent="Salvar plano"; renderStatus(); resolveWho(); }
+  catch(e){ btn.textContent="Salvar plano"; const c=e&&e.code; if(c==="permission_denied"||c==="not_granted"){canWrite=false;} $("saveInfo").textContent=canWrite?"Não foi possível salvar agora. Tente de novo em instantes.":"Você não tem permissão para salvar planos aqui. Peça acesso de edição ao dono da página."; btn.disabled=!canWrite; }
+});
+
+/* ---------- plano do líder (modelo de remuneração da liderança AV, jul/2026) */
+const LIDER_MAP={"Zênite - SP":"Paulo Alberto Pessotti Tavares","Dendê Equity - SSA":"Manoel Francisco Bastos Neto","Desbravadores JK - SP":"Rodrigo Vinicius Cavalcante Piombo",
+ "Gold11 - SBC":"Renan Guelbali Perton","Macanudos - POA":"Lucas Martins Braga","Maximus - SOR":"Caique Antonio Bizoni","Nasdaq - SP":"Pedro Santos Gumiel","Rota 100":"Alex de Souza Dias",
+ "Sparta - SP":"George Isaias Melo","Mesa proprietária":"George Isaias Melo","Thunders - CX":"Leonardo Baumgarten","Vikings - POA":"Julio Alberto Passos Baez"};
+// [nome, pontuação mínima, fixo PL>=1bi, fixo PL<1bi]
+const CATS=[["Standard",0,5000,5000],["Silver",65,7500,6250],["Gold",75,10000,7500],["Platinum",85,14000,8750],["Black",95,18000,10000]];
+const B_ROA=[[.005,3000,2100,20000,14000],[.006,6000,4200,30000,22000],[.007,10000,7000,45000,30000]];   // [degrau, bônus >=1bi, <1bi, teto >=1bi, teto <1bi]
+const B_CAP=[[800000,6000,4200],[1200000,12000,8400],[1600000,25000,17500]];
+const B_MSV=[[60,3000,2100],[70,6000,4200],[80,10000,7000]];
+const META={roa:.0055,cap:800000,disp:.45};
+const slug=t=>t.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase();
+const teamBySlug=s=>teams().find(t=>slug(t)===s);
+let DIAG=null, LIDERES={}, lcur=null, linputs=null, ldirty=false, lPending=null;
+const clamp01=v=>Math.max(0,Math.min(1,isFinite(v)?v:0));
+const catOf=s=>{let i=0;CATS.forEach((c,k)=>{if(s>=c[1]-1e-9)i=k});return i};
+const tierOf=(v,T)=>{let i=-1;T.forEach((t,k)=>{if(v>=t[0]-1e-9)i=k});return i};
+
+function teamAgg(t){
+  const list=advsOf(t), n=list.length||1, H={pl:0,rec:0,nnm:0,dR:0,dC:0,msv:0,msvN:0,sau:0,sauN:0,cli:0,fp:0}, P={pl:0,rec:0,cap:0,dR:0,dC:0,msv:0,sau:0,sauN:0,fp:0,pa:0,carta:0};
+  let saved=0;
+  list.forEach(([id,a])=>{const x=loadInputs(id), r=calc(x,a); if(PLANS[id])saved++;
+    H.pl+=x.net; H.rec+=r.recAtual; H.nnm+=a.nnm||0; if(x.roa>=META.roa-1e-9)H.dR++; if((a.nnm||0)>=META.cap)H.dC++;
+    if(x.msv>0){H.msv+=x.msv;H.msvN++} if(x.sau>0){H.sau+=x.sau;H.sauN++} H.cli+=x.cli; H.fp+=x.fpPct*x.cli;
+    P.pl+=r.netAlvo; P.rec+=r.recAlvo; P.cap+=r.capMes; if(x.roaAlvo>=META.roa-1e-9)P.dR++; if(r.capMes>=META.cap)P.dC++;
+    P.msv+=Math.max(x.msvMeta,x.msv); if(x.sau>0||x.sauMeta>0){P.sau+=Math.max(x.sauMeta,x.sau);P.sauN++} P.fp+=Math.max(x.fpMeta,x.fpPct)*x.cli; P.pa+=x.pa; P.carta+=x.carta;});
+  return {n:list.length,saved,
+    hoje:{pl:H.pl,rec:H.rec,roa:H.pl?H.rec*12/H.pl:0,cap:H.nnm/n,dispR:H.dR/n,dispC:H.dC/n,msv:H.msvN?H.msv/H.msvN*100:0,sau:H.sauN?H.sau/H.sauN:0,fp:H.cli?H.fp/H.cli:0},
+    plan:{pl:P.pl,rec:P.rec,roa:P.pl?P.rec*12/P.pl:0,cap:P.cap/n,dispR:P.dR/n,dispC:P.dC/n,msv:P.msv/n*100,sau:P.sauN?P.sau/P.sauN:0,fp:H.cli?P.fp/H.cli:0,pa:P.pa,carta:P.carta}};
+}
+const normN=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
+function liderAdv(nome){const k=normN(nome); if(!k)return null; const e=Object.entries(ADV).find(([,a])=>normN(a.n)===k); return e?e[0]:null}
+const PDI_KEYS=[1,2,3].flatMap(i=>["pdiF"+i,"pdiO"+i,...["obj","acao","tipo","ini","fim","met","rec"].map(f=>"o"+i+"_"+f)]);
+const PDI_TIPOS=["Prática no dia a dia (70%)","Troca com pessoas: mentoria, feedback (20%)","Formação: curso, leitura (10%)"];
+function ldefaults(t){return {...Object.fromEntries(PDI_KEYS.map(k=>[k,""])),lider:LIDER_MAP[t]||"",catAtual:0,gestao:1,semTurn:true,pl:null,roa:null,cap:null,dispR:null,dispC:null,msv:null,sau:null,fp:null,pa:null,carta:null,cartCli:null,cartNet:null,cartPlano:"",
+  prio1:"",prio2:"",prio3:"",ritual:"",comTipo:"",comDesc:"",comQuando:""}}
+function loadL(t){const d=ldefaults(t), s=LIDERES[slug(t)]; if(s&&s.inputs){for(const k in s.inputs) if(s.inputs[k]!==undefined) d[k]=s.inputs[k];} return d}   // inclui os campos por assessor (su_/sm_)
+function score(m,g){
+  const p=[clamp01(m.roa/META.roa)*35, clamp01(m.cap/META.cap)*35, clamp01(m.dispR/META.disp)*10, clamp01(m.dispC/META.disp)*10, clamp01(g)*10];
+  return {p,tot:p.reduce((s,v)=>s+v,0)};
+}
+function bonus(m,big,semTurn){
+  const ir=tierOf(m.roa,B_ROA), ic=tierOf(m.cap,B_CAP), im=tierOf(m.msv,B_MSV), c=big?1:2;
+  if(ir<0) return {ok:false,roa:0,cap:0,msv:0,teto:0,tot:0,ir,ic,im};
+  const roa=B_ROA[ir][c], cap=semTurn&&ic>=0?B_CAP[ic][c]:0, msv=im>=0?B_MSV[im][c]:0, teto=B_ROA[ir][c+2];
+  return {ok:true,roa,cap,msv,teto,tot:Math.min(roa+cap+msv,teto),ir,ic,im};
+}
+function lMeta(A,L){const P=A.plan; return {pl:L.pl??P.pl,roa:L.roa??P.roa,cap:L.cap??P.cap,dispR:L.dispR??P.dispR,dispC:L.dispC??P.dispC,msv:L.msv??P.msv}}
+const LF={int:{show:v=>Math.round(v).toLocaleString("pt-BR"),read:v=>Math.max(1,Math.round(v))},brl:{show:v=>Math.round(v).toLocaleString("pt-BR"),read:v=>v},pct:{show:v=>(v*100).toLocaleString("pt-BR",{maximumFractionDigits:2}),read:v=>v/100},pts:{show:v=>v.toLocaleString("pt-BR",{maximumFractionDigits:1}),read:v=>v}};
+function lin(k,kind,planV){const own=linputs[k]!=null, v=own?linputs[k]:planV; return `<input class="lin${own?"":" follow"}" id="li_${k}" data-lk="${k}" data-kind="${kind}" inputmode="decimal" value="${LF[kind].show(v)}" aria-label="Meta">`}
+const ptsF=v=>v.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+const tierTxt=(i,T,f)=>i<0?'<span class="flag no">Abaixo do 1º degrau</span>':"Degrau "+(i+1)+" ("+f(T[i][0])+")";
+
+function renderLider(){
+  const t=lcur, A=teamAgg(t), L=linputs, H=A.hoje, P=A.plan, M=lMeta(A,L);
+  $("lName").textContent=L.lider||"Líder não cadastrado"; $("lTeam").textContent=t+" · "+A.n+" assessores · "+A.saved+" de "+A.n+" planos salvos";
+  const bigH=H.pl>=1e9, bigM=M.pl>=1e9;
+  const sH=score(H,L.gestao), sM=score(M,L.gestao), cH=catOf(sH.tot), cM=catOf(sM.tot);
+  const c1=Math.max(0,Math.min(4,+L.catAtual||0)), c2=c1+Math.sign(cM-c1);   // sobe ou desce no máximo 1 faixa por semestre
+  const c2h=c1+Math.sign(cH-c1);
+  const f1=CATS[c1][bigH?2:3], f2=CATS[c2][bigM?2:3], f2h=CATS[c2h][bigH?2:3];
+  const bM=bonus(M,bigM,L.semTurn), bH=bonus(H,bigH,L.semTurn);
+  const anoM=f1*6+f2*6+bM.tot*4, anoH=f1*6+f2h*6+bH.tot*4;
+  $("lTiles").innerHTML=[
+    ["Sua remuneração em 2027",brl(anoM),"Repetindo os números de hoje: "+brl(anoH)],
+    ["Pontuação da equipe na meta",ptsF(sM.tot)+" pts",CATS[cM][0]+" · Hoje: "+ptsF(sH.tot)+" pts ("+CATS[cH][0]+")"],
+    ["PL da equipe em dez/2027",mi(M.pl),"Hoje: "+mi(H.pl)+" · "+(bigM?"tabela cheia (≥ R$ 1 bi)":"tabela reduzida (< R$ 1 bi)")]
+  ].map(x=>`<div class="tile"><div class="k">${x[0]}</div><div class="v num">${x[1]}</div><div class="d">${x[2]}</div></div>`).join("");
+
+  const capF=v=>brl(v), roaF=v=>pct(v,2), dF=v=>pct(v,0), msvF=v=>v?v.toLocaleString("pt-BR",{maximumFractionDigits:1}):"Sem dado";
+  const tr=(label,hint,h,p,meta,reg)=>`<tr><td>${label}${hint?`<small>${hint}</small>`:""}</td><td class="num">${h}</td><td class="num plan">${p}</td><td class="num">${meta}</td><td class="num">${reg}</td></tr>`;
+  $("lMetas").innerHTML=`<thead><tr><th>Indicador</th><th>Hoje</th><th>Soma dos planos dez/27</th><th>Sua meta dez/27</th><th>Régua do modelo</th></tr></thead><tbody>`+
+    tr("PL da equipe","Soma do NET dos assessores; define o porte",mi(H.pl),mi(P.pl),lin("pl","brl",P.pl),"R$ 1 bi")+
+    tr("Receita mensal do escritório","PL × ROA ÷ 12",brl(H.rec),brl(P.rec),"<b>"+brl(M.pl*M.roa/12)+"</b>","")+
+    tr("ROA da equipe (% a.a.)","Receita ÷ PL",roaF(H.roa),roaF(P.roa),lin("roa","pct",P.roa),"0,50% · 0,60% · 0,70%")+
+    tr("Captação líquida por mês, por assessor","Hoje: média jan–out/2026 (NNM do BI)",capF(H.cap),capF(P.cap),lin("cap","brl",P.cap),"R$ 800 mil · 1,2 mi · 1,6 mi")+
+    tr("Assessores com ROA ≥ 0,55%","Dispersão de ROA",dF(H.dispR)+" · "+Math.round(H.dispR*A.n),dF(P.dispR)+" · "+Math.round(P.dispR*A.n),lin("dispR","pct",P.dispR),"45%")+
+    tr("Assessores captando ≥ R$ 800 mil/mês","Dispersão de captação",dF(H.dispC)+" · "+Math.round(H.dispC*A.n),dF(P.dispC)+" · "+Math.round(P.dispC*A.n),lin("dispC","pct",P.dispC),"45%")+
+    tr("Modelo de Servir da equipe (pontos)","Média dos índices dos assessores",msvF(H.msv),msvF(P.msv),lin("msv","pts",P.msv),"60 · 70 · 80")+
+    tr("Saúde do Cliente","Fora do modelo de remuneração",H.sau?pct(H.sau,0):"Sem dado",P.sau?pct(P.sau,0):"Sem dado",lin("sau","pct",P.sau||.6),"60%")+
+    tr("% da base com planejamento financeiro","Fora do modelo de remuneração",pct(H.fp,0),pct(P.fp,0),lin("fp","pct",P.fp||0),"50%")+
+    tr("Seguros: prêmio anual em 2027","Soma do passo 3 dos assessores","",brl(P.pa),lin("pa","brl",P.pa||0),"")+
+    tr("Consórcio: cartas em 2027","Soma do passo 3 dos assessores","",brl(P.carta),lin("carta","brl",P.carta||0),"")+`</tbody>`;
+  $("lMetasNote").textContent=(A.saved<A.n?`${A.n-A.saved} assessor(es) ainda sem plano salvo: a soma usa as sugestões iniciais deles. `:"")+"Quando a sua meta fica acima da soma dos planos, a diferença precisa sair de algum assessor: revise os planos com eles.";
+
+  const crit=[["ROA da equipe",35,"0,55% a.a.",roaF(H.roa),roaF(M.roa)],["Captação por assessor",35,"R$ 800 mil/mês",capF(H.cap),capF(M.cap)],["Dispersão de ROA",10,"45% na meta",dF(H.dispR),dF(M.dispR)],["Dispersão de captação",10,"45% na meta",dF(H.dispC),dF(M.dispC)],["Gestão",10,"1x1, rituais, planos",pct(L.gestao,0),pct(L.gestao,0)]];
+  $("lScore").innerHTML=`<div class="tbl-wrap"><table class="ltbl"><thead><tr><th>Critério (peso)</th><th>Na meta</th></tr></thead><tbody>`+
+    crit.map((c,i)=>`<tr><td>${c[0]} (${c[1]})<small>Meta: ${c[2]} · na sua meta ${c[4]}</small></td><td class="num plan">${ptsF(sM.p[i])}</td></tr>`).join("")+
+    `<tr class="tot"><td>Total</td><td class="num">${ptsF(sM.tot)} <span class="cat">${CATS[cM][0]}</span></td></tr></tbody></table></div>`+
+    row("Gestão: quanto da rotina vai cumprir","1x1, rituais e planos de ação. 100% está sob seu controle",lin("gestao","pct",L.gestao).replace(" follow",""))+
+    row("Categoria no 1º semestre de 2027","Vem da pontuação do 2º semestre de 2026",`<select class="lin" id="li_cat" data-lsel="catAtual">${CATS.map((c,i)=>`<option value="${i}" ${i===c1?"selected":""}>${c[0]}</option>`).join("")}</select>`)+
+    `<div class="note">A categoria anda no máximo 1 faixa por semestre:</div><div class="path"><span class="cat">1º sem/27: ${CATS[c1][0]}</span><span class="arr">→</span><span class="cat">2º sem/27: ${CATS[c2][0]}</span>${c2!==cM?`<span class="arr">→</span><span class="cat">1º sem/28: ${CATS[c2+Math.sign(cM-c2)][0]}</span>`:""}</div>`;
+
+  const remRows=(b,big,label)=>
+    row("ROA",b.ok?tierTxt(b.ir,B_ROA,v=>pct(v,2)):"Abaixo de 0,50%: sem bônus no trimestre",b.ok?brl(b.roa):'<span class="flag no">R$ 0</span>')+
+    row("Captação por assessor",(L.semTurn?tierTxt(b.ic,B_CAP,v=>"R$ "+(v/1e6).toLocaleString("pt-BR")+" mi"):"Trimestre com turnover: não conta")+(b.ok?"":" · travado pelo ROA"),brl(b.cap))+
+    row("Modelo de Servir",tierTxt(b.im,B_MSV,v=>v+" pts")+(b.ok?"":" · travado pelo ROA"),brl(b.msv))+
+    row("Teto pela faixa de ROA","",b.ok?brl(b.teto):"—")+
+    row("Bônus por trimestre "+label,"",brl(b.tot),"hi");
+  $("lRem").innerHTML=
+    row("Fixo mensal no 1º sem/27",CATS[c1][0]+" · "+(bigH?"PL ≥ R$ 1 bi":"PL < R$ 1 bi")+" hoje",brl(f1))+
+    row("Fixo mensal no 2º sem/27",CATS[c2][0]+" · "+(bigM?"PL ≥ R$ 1 bi":"PL < R$ 1 bi")+" na meta",brl(f2))+
+    `<div class="row sec"><div class="l"><b>Bônus trimestral no ritmo da meta</b></div><div></div></div>`+
+    remRows(bM,bigM,"na meta")+
+    `<label class="chk"><input type="checkbox" id="li_turn" ${L.semTurn?"checked":""}> Trimestres sem turnover na equipe (condição do bônus de captação)</label>`+
+    row("Total em 2027","Fixo 6 meses + 6 meses + 4 trimestres de bônus",brl(anoM),"hi")+
+    row("Repetindo os números de hoje","Mesma categoria de partida, bônus com os indicadores atuais",brl(anoH))+
+    `<div class="note">O bônus supõe a equipe entregando a meta de dez/27 nos quatro trimestres. Na prática os primeiros trimestres ficam mais perto de hoje.</div>`;
+
+  const lid=liderAdv(L.lider);
+  if(!lid){ $("lCart").innerHTML=`<div class="sub" style="grid-column:1/-1">${L.lider?"Não achei a carteira de "+esc(L.lider)+" na base do Louro.":"Equipe sem líder cadastrado: não há carteira para avaliar."}</div>`; }
+  else {
+    const la=ADV[lid], lx=loadInputs(lid), lr=calc(lx,la);
+    const cli0=lx.cli, net0=lx.net, tk0=cli0?net0/cli0:0;
+    const cliS=Math.max(1,Math.round(cli0*.7)), netS=lr.netAlvo||net0;   // sugestão: 30% menos clientes, NET do plano dele como assessor
+    const cliA=L.cartCli??cliS, netA=L.cartNet??netS, tkA=cliA?netA/cliA:0, rep=Math.max(cli0-cliA,0);
+    const tkV=tk0?tkA/tk0-1:0;
+    $("lCart").innerHTML=`<div>`+
+      row("Clientes hoje","Louro, foto de "+(la.foto||"outubro/2026")+(PLANS[lid]?" · corrigido no seu plano de assessor":""),int(cli0))+
+      row("NET hoje","",mi(net0))+
+      row("Ticket médio hoje","NET ÷ clientes",brl(tk0),"hi")+
+      `</div><div>`+
+      row("Clientes em dez/2027","Sugestão: 30% menos que hoje",lin("cartCli","int",cliS))+
+      row("NET em dez/2027",PLANS[lid]?"Começa com o NET alvo do seu plano de assessor":"Começa com o NET alvo da sugestão do seu plano de assessor",lin("cartNet","brl",netS))+
+      row("Ticket médio em dez/2027","",brl(tkA)+(tk0?` <span class="flag ${tkV>0?"ok":"no"}">${tkV>0?"+":""}${pct(tkV,0)}</span>`:""),"hi")+
+      `</div><div>`+
+      row("Clientes a repassar para a equipe","Hoje − dez/2027",rep?int(rep):'<span class="flag mid">Nenhum</span>',"hi")+
+      row("Ritmo de repasse","Ao longo de 12 meses",rep?int(Math.ceil(rep/12))+" por mês":"—")+
+      row("% da carteira repassada","Clientes a repassar ÷ clientes hoje",cli0?pct(rep/cli0,0):"—")+
+      `</div><div class="lfield" style="grid-column:1/-1;margin:10px 0 0"><label for="lt_cartPlano">Critério e destino dos clientes repassados<small>Quem sai da sua carteira (ex.: abaixo de R$ 300 mil, sem receita em 2026) e para qual assessor vai</small></label><textarea class="txt" id="lt_cartPlano" data-lt="cartPlano" placeholder="Ex.: clientes abaixo de R$ 300 mil vão para o Fulano, que tem espaço na carteira; repasse até junho/2027 com ligação de apresentação">${esc(L.cartPlano)}</textarea></div>`;
+  }
+
+  const tipos=["Viagem","Experiência","Compra"];
+  const tf=(k,ph,extra="")=>`<input class="txt" id="lt_${k}" data-lt="${k}" placeholder="${esc(ph)}" value="${esc(L[k])}" ${extra}>`;
+  const ta=(k,ph)=>`<textarea class="txt" id="lt_${k}" data-lt="${k}" placeholder="${esc(ph)}">${esc(L[k])}</textarea>`;
+  const sel=(k,opts)=>`<select class="txt" id="lt_${k}" data-lt="${k}"><option value="">Escolha</option>${opts.map(x=>`<option ${L[k]===x?"selected":""}>${x}</option>`).join("")}</select>`;
+  // 1. Diagnóstico: o que a base do Louro tem por assessor
+  const DA=(DIAG&&DIAG.advisors)||{}, hasD=!!DIAG, MN=(DIAG&&DIAG.meses)||[], NM=MN.length||1, LM=NM-1, KM=[...Array(NM).keys()];
+  const sum3=a=>(a||[]).reduce((s,v)=>s+(+v||0),0);
+  const team=advsOf(t).map(([id,a])=>{const x=loadInputs(id), d=DA[id]||null;
+    return {id,n:a.n,net:x.net,nnm:a.nnm||0,roa:x.roa,msv:x.msv,sau:x.sau,d,cap3:d?sum3(d.cap)/NM:null,neg:d?d.cap.filter(v=>v<0).length:0,rec3:d?sum3(d.rec)/NM:null,nov:d?sum3(d.nov):null,fee:d?d.fee[LM]:null,feeC:d?d.feeC[LM]:null}});
+  const capRef=r=>r.cap3!=null?r.cap3:r.nnm;
+  const sinal=r=>capRef(r)>=META.cap&&r.roa>=META.roa?["ok","Sustenta"]:(capRef(r)<0||r.roa<.004)?["no","Acompanhar"]:["mid","Na média"];
+  const nSus=team.filter(r=>sinal(r)[1]==="Sustenta").length, nAc=team.filter(r=>sinal(r)[1]==="Acompanhar").length;
+  const mesN=m=>{const [y,mm]=m.split("-");return ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"][+mm-1]+"/"+y.slice(2)};
+  const trend=(a)=>{if(!a||a.length<3)return ""; const w=Math.min(3,Math.floor(a.length/2)), d=sum3(a.slice(-w))/w-sum3(a.slice(0,w))/w; return Math.abs(d)<1?"":` <span class="flag ${d>0?"ok":"no"}">${d>0?"▲":"▼"}</span>`};
+  let monthTbl="";
+  if(hasD){ const T=KM.map(k=>({cap:0,rec:0,nov:0,fee:0,feeC:0}));
+    team.forEach(r=>{if(r.d)KM.forEach(k=>{["cap","rec","nov","fee","feeC"].forEach(f=>T[k][f]+=+r.d[f][k]||0)})});
+    monthTbl=`<div class="tbl-wrap" style="margin-bottom:12px"><table class="ltbl"><thead><tr><th>Equipe por mês</th><th>Captação líquida</th><th>Receita</th><th>Novos clientes</th><th>Receita Fee Fixo</th><th>Contas em Fee Fixo</th></tr></thead><tbody>`+
+      T.map((x,k)=>`<tr><td>${mesN(MN[k])}</td><td class="num"><span class="${x.cap<0?"flag no":""}">${brl(x.cap)}</span></td><td class="num">${brl(x.rec)}</td><td class="num">${int(x.nov)}</td><td class="num">${brl(x.fee)}</td><td class="num">${int(x.feeC)}</td></tr>`).join("")+
+      `<tr class="tot"><td>${NM===12?"2026":mesN(MN[0])+" a "+mesN(MN[LM])}</td><td class="num">${brl(T.reduce((s,x)=>s+x.cap,0))}</td><td class="num">${brl(T.reduce((s,x)=>s+x.rec,0))}</td><td class="num">${int(T.reduce((s,x)=>s+x.nov,0))}</td><td class="num">${brl(T.reduce((s,x)=>s+x.fee,0))}</td><td class="num">${int(T[LM].feeC)} em ${mesN(MN[LM])}</td></tr></tbody></table></div>`;}
+  const diagTbl=monthTbl+`<div class="tbl-wrap"><table class="ltbl"><thead><tr><th>Assessor</th><th>NET</th>${hasD?`<th>Captação/mês 2026</th><th>Meses negativos</th><th>Receita/mês 2026</th><th>Novos clientes 2026</th><th>Fee Fixo ${mesN(MN[LM])}</th>`:`<th>Captação/mês 2026</th>`}<th>ROA</th><th>Modelo de Servir</th><th>Saúde</th><th>Leitura</th></tr></thead><tbody>`+
+    team.slice().sort((a,b)=>capRef(b)-capRef(a)).map(r=>{const s=sinal(r); return `<tr><td>${esc(r.n)}</td><td class="num">${mi(r.net)}</td>`+
+      (hasD?(r.d?`<td class="num">${brl(r.cap3)}${trend(r.d.cap)}</td><td class="num">${r.neg?`<span class="flag ${r.neg>=Math.ceil(NM/3)?"no":"mid"}">${r.neg} de ${NM}</span>`:"0"}</td><td class="num">${brl(r.rec3)}${trend(r.d.rec)}</td><td class="num">${int(r.nov)}</td><td class="num">${r.feeC?int(r.feeC)+(r.feeC===1?" conta · ":" contas · ")+brl(r.fee):"—"}</td>`:`<td colspan="5" class="sub">Sem dados de 2026</td>`):`<td class="num">${brl(r.nnm)}</td>`)+
+      `<td class="num">${pct(r.roa,2)}</td><td class="num">${r.msv?pct(r.msv,0):"—"}</td><td class="num">${r.sau?pct(r.sau,0):"—"}</td><td><span class="flag ${s[0]}">${s[1]}</span></td></tr>`}).join("")+
+    `</tbody></table></div>`+`<div class="note">${nSus} sustentam · ${nAc} a acompanhar.${hasD?" ▲▼ = média dos últimos 3 meses contra a dos 3 primeiros do ano.":""}</div>`;
+  const ENT=[["Melhorar o resultado do time","Ex.: captação líquida negativa em 3 dos últimos 4 meses; ROA da equipe abaixo de 0,50%, a porta do bônus"],
+    ["Desenvolver os assessores","Ex.: metade dos assessores chega ao 1x1 sem oportunidades qualificadas nem próximo passo"],
+    ["Formar pessoas para assumir mais responsabilidade","Ex.: ninguém além do líder conduz a reunião comercial ou acompanha os compromissos do time"]];
+  const COMP=["Captação","Receita","Fee Fixo","Modelo de Servir","Saúde do Cliente"];
+  const SIT=["Recuperação","Desenvolver no nível atual","Pode assumir mais responsabilidade"];
+  $("lAcao").innerHTML=`
+    <p class="pdi-intro">Três entregas para 2027: resultado do time, desenvolvimento dos assessores e formação de pessoas para mais responsabilidade. Para cada uma, registre o ponto de partida, a competência que você vai desenvolver, o comportamento que vai mudar e como isso será avaliado. Ciclo de 90 dias; depois registre na Mindsight.</p>
+    <div class="pdi-h">1. Diagnóstico inicial</div>
+    <p class="pdi-intro">${hasD?`2026 mês a mês (${mesN(MN[0])} a ${mesN(MN[LM])}, meses fechados), do Louro: captação líquida (NNM, sem transferências), receita oficial antes do payout, clientes habilitados e receita de Fee Fixo. NET, ROA, Modelo de Servir e Saúde vêm da base do plano (outubro).`:"Base do plano (Louro, outubro/2026)."} "Sustenta" = capta ≥ R$ 800 mil/mês${hasD?" na média de 2026":""} com ROA ≥ 0,55%; "Acompanhar" = captação negativa ou ROA abaixo de 0,40%.</p>
+    ${diagTbl}
+    <div class="lfield" style="margin-top:12px"><label for="lt_diag">Sua leitura do diagnóstico<small>Quem sustenta o resultado? Quem precisa de acompanhamento? O que explica os meses negativos?</small></label>${ta("diag","Ex.: o resultado depende de 3 assessores; 5 vêm de captação negativa desde agosto e o Fee Fixo está parado")}</div>
+    <div class="pdi-h">2 a 4. Entregas: competência, comportamento e indicadores</div>
+    <div class="objs">${ENT.map((e,j)=>{const p="e"+(j+1)+"_"; return `<div class="obj">
+      <div class="obj-t">Entrega ${j+1}: ${e[0]}</div>
+      <label for="lt_${p}pp">Ponto de partida</label>${ta(p+"pp",e[1])}
+      <label for="lt_${p}comp">Competência a desenvolver</label>${sel(p+"comp",L[p+"comp"]&&!COMP.includes(L[p+"comp"])?COMP.concat(esc(L[p+"comp"])):COMP)}
+      <label for="lt_${p}comport">Comportamento esperado (observável)</label>${ta(p+"comport","Ex.: encerrar cada 1x1 com um compromisso, um prazo e um critério de sucesso, e retomar o combinado no encontro seguinte")}
+      <label for="lt_${p}acao">Ação do líder</label>${ta(p+"acao","Ex.: nos primeiros 15 dias, montar com cada assessor prioritário uma lista de 10 clientes com potencial de aporte e revisar no 1x1 semanal")}
+      <label for="lt_${p}av">Como será avaliada aos 90 dias</label>${ta(p+"av","Ex.: a qualidade dos 1x1 melhorou? Os assessores prioritários ganharam autonomia? A captação evoluiu?")}
+      <label for="lt_${p}dec">Decisão aos 90 dias</label>${sel(p+"dec",["Concluída","Continuar no próximo ciclo","Ajustar a prioridade"])}
+      <label for="lt_${p}q1">Que comportamento o líder passou a demonstrar?</label>${ta(p+"q1","Preencha no fechamento do ciclo")}
+      <label for="lt_${p}q2">Que mudança isso gerou no time?</label>${ta(p+"q2","Preencha no fechamento do ciclo")}
+    </div>`}).join("")}</div>
+    <div class="pdi-h">5. Desenvolvimento e sucessão</div>
+    <p class="pdi-intro">Quem precisa de recuperação, quem pode assumir mais responsabilidade e que missão prática cada um recebe. Ex.: preparar um assessor para conduzir a reunião comercial e acompanhar os compromissos do time.</p>
+    <div class="tbl-wrap"><table class="ltbl suc"><thead><tr><th>Assessor</th><th>Situação</th></tr></thead><tbody>${team.map(r=>`<tr><td>${esc(r.n)}</td><td>${sel("su_"+r.id,SIT)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="pdi-h" style="margin-top:18px">6. Apoio e acompanhamento</div>
+    <div class="fo">
+      <div class="lfield"><label for="lt_apHead">Apoio do Head Comercial<small>O que você precisa dele e com que frequência</small></label>${ta("apHead","Ex.: acompanhar 2 dos meus 1x1 por mês e me dar feedback")}</div>
+      <div class="lfield"><label for="lt_ritual">Rituais de gestão em 2027<small>1x1, reunião de equipe, acompanhamento dos planos de ação</small></label>${ta("ritual","Ex.: 1x1 semanal com os assessores prioritários, quinzenal com os demais; reunião comercial toda segunda")}</div>
+    </div>
+    <div class="pdi-h" style="margin-top:18px">7. Você: perguntas pessoais e de carreira</div><p class="pdi-intro">Para a conversa entre você e o Head. Responda com calma e com franqueza: é o que orienta o apoio do escritório ao longo de 2027.</p><div class="fo"><div class="lfield"><label for="lt_pMomento">Como você está hoje?<small>O que te dá energia no trabalho e o que tem te desgastado</small></label>${ta("pMomento","")}</div><div class="lfield"><label for="lt_pVida">Que objetivo pessoal você quer realizar em 2027?<small>E como o trabalho ajuda, ou atrapalha, a chegar lá</small></label>${ta("pVida","")}</div><div class="lfield"><label for="lt_pRotina">O que precisa mudar na sua rotina para sustentar o ano?<small>Saúde, família, tempo, energia</small></label>${ta("pRotina","")}</div><div class="lfield"><label for="lt_cOnde">Onde você quer estar daqui a 3 anos?<small>Ex.: liderar uma equipe maior, abrir uma praça nova, virar sócio, voltar a focar na carteira</small></label>${ta("cOnde","")}</div><div class="lfield"><label for="lt_cFalta">O que falta para chegar lá?<small>Competências, resultados, experiências que você ainda não teve</small></label>${ta("cFalta","")}</div><div class="lfield"><label for="lt_cProx">Qual o próximo passo concreto em 2027?<small>E quando vocês voltam a conversar sobre ele</small></label>${ta("cProx","")}</div><div class="lfield"><label for="lt_cForm">Qual habilidade você quer desenvolver em 2027 para alcançar seus resultados?<small>Ex.: dar feedback, conduzir 1x1, delegar, recrutar e formar assessores, gestão por indicadores, negociação, comunicação e oratória, gestão do tempo, inteligência emocional</small></label>${ta("cForm","Qual habilidade e como vai desenvolver: prática, curso, certificação, mentoria")}</div></div>
+    <details class="ex"><summary>Ver exemplo de entrega preenchida</summary>
+      <p><b>Competência:</b> desenvolver assessores com dificuldade de captação.</p>
+      <p><b>Ponto de partida:</b> o time acumula meses de captação negativa e parte dos assessores chega ao 1x1 sem oportunidades qualificadas ou próximos passos claros.</p>
+      <p><b>Ação do líder:</b> nos primeiros 15 dias, trabalhar com cada assessor prioritário uma lista de 10 clientes com potencial real de aporte. No 1x1 semanal, revisar as oportunidades, preparar as abordagens mais importantes e acompanhar a execução dos compromissos.</p>
+      <p><b>Evidências de evolução:</b> reuniões realizadas, oportunidades com valor estimado e próximo passo, conversão em aportes e captação líquida por assessor, com metas a partir da linha de base de cada time.</p>
+      <p><b>Avaliação aos 90 dias:</b> o líder melhorou a qualidade dos 1x1? Os assessores prioritários ganharam autonomia para conduzir suas oportunidades? A captação evoluiu?</p>
+    </details>`;
+  $("lComem").innerHTML=`<div class="comem"><div><label>O que vai ser</label><div class="opts">${tipos.map(x=>`<button type="button" data-ltipo="${x}" aria-pressed="${L.comTipo===x}">${x}</button>`).join("")}</div></div>
+    <div><label for="lt_comDesc">Descreva a comemoração</label><textarea class="txt" id="lt_comDesc" data-lt="comDesc" placeholder="Ex.: levar a equipe para um fim de semana fora">${esc(L.comDesc)}</textarea>
+    <label for="lt_comQuando" style="margin-top:14px">Quando</label><input class="txt" id="lt_comQuando" data-lt="comQuando" placeholder="Ex.: janeiro de 2028" value="${esc(L.comQuando)}"></div></div>`;
+  renderLStatus();
+}
+function renderLStatus(){
+  const s=LIDERES[slug(lcur)], st=$("lStatus"), info=$("lSaveInfo");
+  st.className="chip"+(ldirty?" dirty":s?" saved":""); st.textContent=ldirty?"Alterações não salvas":s?"Plano salvo":"Sugestão inicial";
+  if(!canWrite) info.textContent="Você pode simular, mas não tem permissão para salvar.";
+  else if(ldirty) info.textContent="As alterações ficam só nesta tela até você salvar.";
+  else if(s) info.textContent="Salvo em "+new Date(s.updatedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+  else info.textContent="As metas ainda acompanham a soma dos planos dos assessores.";
+  $("btnLSave").disabled=!canWrite||!ldirty;
+}
+function openLider(t,{push=true}={}){
+  if(ldirty&&lcur&&lcur!==t){ if(!(lPending&&Date.now()-lPending<6000)){lPending=Date.now();$("lSaveInfo").textContent="Há alterações não salvas. Salve, ou escolha de novo para descartar.";$("selEq").value=lcur;history.replaceState(null,"","#lider-"+slug(lcur));return} lPending=null; }
+  lcur=t; linputs=loadL(t); ldirty=false; $("selEq").value=t;
+  const h="#lider-"+slug(t); if(push&&location.hash!==h)history.replaceState(null,"",h);
+  setView("lider");
+}
+function lRerender(){ setTimeout(()=>{const a=document.activeElement, fid=a&&a.id&&a.id.startsWith("li_")?a.id:null; renderLider(); if(fid){const f=$(fid); if(f){f.focus(); try{f.setSelectionRange(0,f.value.length)}catch(_){}}}},0) }
+document.addEventListener("change",e=>{
+  const el=e.target; if(!linputs||view!=="lider")return;
+  if(el.id==="li_turn"){linputs.semTurn=el.checked; ldirty=true; renderLider(); return}
+  if(el.dataset.lsel){linputs[el.dataset.lsel]=+el.value; ldirty=true; renderLider(); return}
+  if(!el.dataset.lk)return; const n=parseNum(el.value); if(n==null){renderLider();return}
+  linputs[el.dataset.lk]=LF[el.dataset.kind].read(n); ldirty=true; lRerender();
+});
+document.addEventListener("input",e=>{const el=e.target; if(!el.dataset||!el.dataset.lt||!linputs)return; linputs[el.dataset.lt]=el.value; ldirty=true; renderLStatus();});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ltipo]"); if(!b||!linputs)return; const t=b.dataset.ltipo; linputs.comTipo=linputs.comTipo===t?"":t; ldirty=true; renderLider();});
+let lResetArm=0;
+$("btnLReset").addEventListener("click",()=>{
+  if(Date.now()-lResetArm>5000){lResetArm=Date.now();$("btnLReset").textContent="Clique de novo para confirmar";setTimeout(()=>{$("btnLReset").textContent="Voltar à soma dos planos"},5000);return}
+  lResetArm=0;$("btnLReset").textContent="Voltar à soma dos planos"; ["pl","roa","cap","dispR","dispC","msv","sau","fp","pa","carta","cartCli","cartNet"].forEach(k=>linputs[k]=null); ldirty=true; renderLider();
+});
+$("btnLSave").addEventListener("click",async()=>{
+  if(!db||!ldirty)return; const t=lcur, btn=$("btnLSave"); btn.disabled=true; btn.textContent="Salvando…";
+  const data={inputs:JSON.parse(JSON.stringify(linputs)),equipe:t,updatedAt:Date.now()};
+  try{ if(user){try{data.updatedBy=await user.id()}catch(e){}} await db.doc("lideres/"+slug(t)).set(data); LIDERES[slug(t)]=data; if(t===lcur)ldirty=false; btn.textContent="Salvar plano do líder"; renderLStatus(); }
+  catch(e){ btn.textContent="Salvar plano do líder"; const c=e&&e.code; if(c==="permission_denied"||c==="not_granted")canWrite=false; $("lSaveInfo").textContent=canWrite?"Não foi possível salvar agora. Tente de novo em instantes.":"Você não tem permissão para salvar aqui. Peça acesso de edição ao dono da página."; btn.disabled=!canWrite; }
+});
+$("tabLider").addEventListener("click",()=>openLider($("selEq").value));
+
+/* ---------- PDI dos assistentes (Daily Banker e Middle Office) */
+const A_LVL=[[0,"—"],[1,"1 · Iniciante"],[2,"2 · Em desenvolvimento"],[3,"3 · Autônomo"],[4,"4 · Referência"]];
+const A_COMP={
+  comum:[["prazo","Atende no prazo combinado com o assessor"],["qual","Qualidade e conferência: erro zero em ordens e cadastros"],["hub","Registra e classifica os chamados no HubSpot"],["proat","Proatividade: antecipa demandas e agenda as revisões da régua de relacionamento"],["com","Comunicação clara com assessor e cliente"],["prod","Conhecimento de produtos e plataformas (XP, XP Internacional, Avenue)"]],
+  "Daily Banker":[["tri","Triagem e priorização das demandas do dia"],["ord","Execução de ordens, ofertas, TED e termos"],["acomp","Acompanha cada pendência até o fim"]],
+  "Middle Office":[["cad","Cadastro PF/PJ e documentação"],["prev","Previdência e transferência de custódia"],["int","Interface com XP, Avenue, crédito e parceiros"]]
+};
+const A_ALLK=[...A_COMP.comum,...A_COMP["Daily Banker"],...A_COMP["Middle Office"]].map(c=>c[0]);
+const A_NEXT=["Seguir na função atual, com mais autonomia","Middle Office → Daily Banker","Daily Banker sênior (referência do time)","Liderança de assistentes","Assessor de investimentos"];
+const A_ST=["","No caminho","Atenção","Atrasado","Concluído"];
+const A_Q=[["mar","Março"],["jun","Junho"],["set","Setembro"],["dez","Dezembro (fechamento)"]];
+let ASSIST={}, acur=null, ainputs=null, adirty=false, aPending=0;
+function aComps(f){return A_COMP.comum.concat(A_COMP[f]||[])}
+function adefaults(){
+  const d={nome:"",funcao:"",atende:"",desde:"",fortes:"",desenv:"",next:"",nextQuando:"",nextFalta:"",cert:"",apoio:""};
+  A_ALLK.forEach(k=>{d["h_"+k]=0;d["m_"+k]=0});
+  [1,2,3].forEach(i=>["comp","obj","acao","ind","prazo"].forEach(f=>d["o"+i+"_"+f]=""));
+  A_Q.forEach(([q])=>{d["q_"+q]="";d["qn_"+q]=""});
+  return d;
+}
+function loadA(id){const d=adefaults(), s=ASSIST[id]; if(s&&s.inputs) for(const k in d) if(s.inputs[k]!==undefined) d[k]=s.inputs[k]; return d}
+const aT=(k,ph="",area=false)=>area?`<textarea class="txt" data-a="${k}" placeholder="${esc(ph)}">${esc(ainputs[k])}</textarea>`:`<input class="txt" data-a="${k}" value="${esc(ainputs[k])}" placeholder="${esc(ph)}">`;
+const aS=(k,opts,num=false)=>`<select class="txt" data-a="${k}"${num?' data-n="1"':""}>${opts.map(([v,l])=>`<option value="${esc(v)}"${String(ainputs[k])===String(v)?" selected":""}>${esc(l)}</option>`).join("")}</select>`;
+function aGap(x,k){const h=x["h_"+k],m=x["m_"+k]; return !m?'<span class="sub">Defina a meta</span>':h>=m?'<span class="flag ok">Na meta</span>':m-h>=2?'<span class="flag no">Faltam '+(m-h)+' níveis</span>':'<span class="flag mid">Falta 1 nível</span>'}
+function renderAList(){
+  const ids=Object.keys(ASSIST).sort((a,b)=>(ASSIST[a].nome||"").localeCompare(ASSIST[b].nome||"","pt"));
+  const nDB=ids.filter(id=>ASSIST[id].funcao==="Daily Banker").length, nMO=ids.filter(id=>ASSIST[id].funcao==="Middle Office").length;
+  $("aCount").textContent=ids.length?`${ids.length} PDIs salvos · ${nDB} Daily Banker · ${nMO} Middle Office`:"";
+  $("aList").innerHTML=ids.length?`<thead><tr><th>Assistente</th><th>Função</th><th>Próximo passo</th><th>Competências na meta</th><th>Atualizado</th></tr></thead><tbody>${ids.map(id=>{
+    const s=ASSIST[id], x=loadA(id), cs=aComps(x.funcao).filter(([k])=>x["m_"+k]), ok=cs.filter(([k])=>x["h_"+k]>=x["m_"+k]).length;
+    return `<tr data-aid="${esc(id)}" tabindex="0"${id===acur?' class="sel"':""}><td>${esc(x.nome||"Sem nome")}</td><td>${esc(x.funcao||"—")}</td><td style="white-space:normal">${esc(x.next||"—")}</td><td class="num">${cs.length?ok+" de "+cs.length:"—"}</td><td>${s.updatedAt?new Date(s.updatedAt).toLocaleDateString("pt-BR"):""}</td></tr>`}).join("")}</tbody>`
+    :`<tbody><tr><td class="sub" style="white-space:normal">Nenhum PDI salvo ainda. Clique em "Novo PDI" para começar.</td></tr></tbody>`;
+}
+function renderA(){
+  renderAList();
+  if(!acur||!ainputs){$("aPdi").hidden=true; $("savebarA").hidden=true; return}
+  $("aPdi").hidden=false; $("savebarA").hidden=view!=="assist";
+  const x=ainputs, cs=aComps(x.funcao);
+  $("aName").textContent=x.nome||"Novo assistente";
+  $("aP1").innerHTML=`<div class="fo">
+    <div class="afield"><label>Nome</label>${aT("nome","Nome do assistente")}</div>
+    <div class="afield"><label>Função hoje<small>Quem chega começa no Middle Office</small></label>${aS("funcao",[["","Escolha"],["Daily Banker","Daily Banker"],["Middle Office","Middle Office"]])}</div>
+    <div class="afield"><label>Assessores que atende<small>Ou o cluster: por tamanho de carteira, receita e award</small></label>${aT("atende","Ex.: Maximus, carteiras acima de R$ 30 mi")}</div>
+    <div class="afield"><label>Na função desde</label>${aT("desde","Ex.: mar/2025")}</div>
+    <div class="afield"><label>Pontos fortes<small>O que faz bem e os assessores reconhecem</small></label>${aT("fortes","",true)}</div>
+    <div class="afield"><label>O que precisa desenvolver<small>Comportamentos que o líder e os assessores observam no dia a dia</small></label>${aT("desenv","",true)}</div></div>`;
+  $("aP2").innerHTML=x.funcao?`<div class="tbl-wrap"><table class="ltbl acomp"><thead><tr><th>Competência</th><th>Hoje</th><th>Meta dez/2027</th><th>Leitura</th></tr></thead><tbody>
+    <tr class="asec"><td colspan="4">Comuns a todo o time</td></tr>${cs.map(([k,l],i)=>(i===A_COMP.comum.length?`<tr class="asec"><td colspan="4">Específicas de ${esc(x.funcao)}</td></tr>`:"")+`<tr><td>${esc(l)}</td><td>${aS("h_"+k,A_LVL,true)}</td><td>${aS("m_"+k,A_LVL,true)}</td><td>${aGap(x,k)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="note">1 Iniciante: precisa de ajuda na maior parte das vezes · 2 Em desenvolvimento: faz sozinho o que é rotina · 3 Autônomo: resolve sozinho, inclusive as exceções · 4 Referência: ensina o time e melhora o processo.</div>`
+    :`<p class="sub">Escolha a função no passo 1 para ver as competências.</p>`;
+  const compOpts=[["","Escolha a competência"],...cs.map(([,l])=>[l,l]),["Outra","Outra"]];
+  $("aP3").innerHTML=`<p class="pdi-intro">Até 3 objetivos, começando pelas competências com mais níveis a subir. A maior parte do desenvolvimento acontece na prática do dia a dia, depois com alguém do lado (mentoria) e por último em cursos.</p>
+    <div class="objs">${[1,2,3].map(i=>`<div class="obj"><div class="obj-t">Objetivo ${i}</div>
+      <label>Competência</label>${aS("o"+i+"_comp",compOpts)}
+      <label>O que vai mudar no comportamento</label>${aT("o"+i+"_obj","Ex.: classificar todo chamado no HubSpot no mesmo dia",true)}
+      <label>Como vai desenvolver</label>${aT("o"+i+"_acao","Prática, mentoria com quem, curso",true)}
+      <div class="two"><div><label>Indicador</label>${aT("o"+i+"_ind","Como medir")}</div><div><label>Prazo</label>${aT("o"+i+"_prazo","Ex.: jun/2027")}</div></div></div>`).join("")}</div>`;
+  $("aP4").innerHTML=`<div class="fo">
+    <div class="afield"><label>Próximo passo</label>${aS("next",[["","Escolha"],...A_NEXT.map(n=>[n,n])])}</div>
+    <div class="afield"><label>Quando</label>${aT("nextQuando","Ex.: 2º semestre de 2027")}</div>
+    <div class="afield"><label>O que falta para chegar lá</label>${aT("nextFalta","Competências, experiência, entregas",true)}</div>
+    <div class="afield"><label>Certificações<small>Quais já tem e qual vai tirar em 2027</small></label>${aT("cert","Ex.: tem CPA-20; vai tirar a ANCORD até set/2027",true)}</div>
+    <div class="afield"><label>Apoio que precisa do líder</label>${aT("apoio","",true)}</div></div>`;
+  $("aP5").innerHTML=`<div class="tbl-wrap"><table class="ltbl aq"><thead><tr><th>Conversa</th><th>Status</th><th>O que foi combinado</th></tr></thead><tbody>${A_Q.map(([q,l])=>`<tr><td>${l}</td><td>${aS("q_"+q,A_ST.map(s=>[s,s||"—"]))}</td><td>${aT("qn_"+q,"")}</td></tr>`).join("")}</tbody></table></div>`;
+  renderAStatus();
+}
+function renderAStatus(){
+  if(!acur||!ainputs)return;
+  const s=ASSIST[acur], st=$("aStatus"), info=$("aSaveInfo");
+  st.className="chip"+(adirty?" dirty":s?" saved":""); st.textContent=adirty?"Alterações não salvas":s?"PDI salvo":"Novo";
+  info.textContent=adirty?"As alterações ficam só nesta tela até você salvar.":s&&s.updatedAt?"Salvo em "+new Date(s.updatedAt).toLocaleString("pt-BR")+".":"Preencha com o assistente e salve.";
+  if(!canWrite)info.textContent="Você tem acesso só de leitura: não dá para salvar.";
+  else if(adirty&&!String(ainputs.nome||"").trim())info.textContent="Preencha o nome para poder salvar.";
+  $("btnASave").disabled=!canWrite||!adirty||!String(ainputs.nome||"").trim();
+}
+function openA(id,{push=true}={}){
+  if(adirty&&acur!==id){ if(!(aPending&&Date.now()-aPending<6000)){aPending=Date.now(); $("aSaveInfo").textContent="Há alterações não salvas. Salve, ou clique de novo para descartar."; return} }
+  aPending=0; acur=id||null; ainputs=acur?loadA(acur):null; adirty=false;
+  if(push) history.replaceState(null,"","#assist"+(acur?"-"+acur:""));
+  if(view!=="assist") setView("assist"); else renderA();
+}
+$("tabAssist").addEventListener("click",()=>openA(acur));
+$("btnANew").addEventListener("click",()=>{openA("a"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)); const f=document.querySelector('#aP1 [data-a="nome"]'); if(f){f.focus(); f.scrollIntoView({block:"center"})}});
+$("aList").addEventListener("click",e=>{const tr=e.target.closest("tr[data-aid]"); if(tr){openA(tr.dataset.aid); $("aPdi").scrollIntoView({block:"start"})}});
+$("aList").addEventListener("keydown",e=>{const tr=e.target.closest("tr[data-aid]"); if(tr&&e.key==="Enter")openA(tr.dataset.aid)});
+$("viewAssist").addEventListener("input",e=>{const el=e.target; if(!ainputs||!el.dataset||!el.dataset.a||el.tagName==="SELECT")return; ainputs[el.dataset.a]=el.value; adirty=true; if(el.dataset.a==="nome")$("aName").textContent=el.value||"Novo assistente"; renderAStatus();});
+$("viewAssist").addEventListener("change",e=>{const el=e.target; if(!ainputs||el.tagName!=="SELECT"||!el.dataset.a)return; const k=el.dataset.a; ainputs[k]=el.dataset.n?+el.value:el.value; adirty=true; renderA(); const f=document.querySelector(`#viewAssist select[data-a="${k}"]`); if(f)f.focus();});
+$("btnAReset").addEventListener("click",()=>{ if(!acur)return; ainputs=loadA(acur); adirty=false; renderA(); });
+$("btnASave").addEventListener("click",async()=>{
+  if(!db||!adirty||!acur)return; const id=acur, btn=$("btnASave"); btn.disabled=true; btn.textContent="Salvando…";
+  try{
+    const data={inputs:JSON.parse(JSON.stringify(ainputs)),nome:String(ainputs.nome).trim(),funcao:ainputs.funcao,updatedAt:Date.now()};
+    if(user&&user.id){try{data.updatedBy=await user.id()}catch(e){}}
+    await db.doc("assistentes/"+id).set(data); ASSIST[id]=data; if(id===acur)adirty=false; btn.textContent="Salvar PDI"; renderA();
+  }catch(e){btn.textContent="Salvar PDI"; btn.disabled=false; $("aSaveInfo").textContent="Não foi possível salvar ("+(e&&e.code||"erro")+"). Tente de novo.";}
+});
+
+/* ---------- armazenamento: Supabase da Rotina Comercial (tabela plano_2027, ver supabase-schema.sql) */
+const SB_URL="https://wklgqghxsddkhrmplpgu.supabase.co", SB_KEY="sb_publishable_nLV82e6T4_7F-cEOOaaF4g_WzXe9QlM";
+const SB_H={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};
+const PD=window.PLANO_2027||{};
+function sbWarn(on,msg){const el=$("sbWarn"); if(!el)return; el.hidden=!on; if(msg)el.textContent=msg;}
+function sbDb(){
+  const subs={};
+  async function pull(col){
+    const s=subs[col];
+    try{
+      const r=await fetch(SB_URL+"/rest/v1/plano_2027?select=doc_id,data&colecao=eq."+encodeURIComponent(col),{headers:SB_H,cache:"no-store"});
+      if(!r.ok) throw new Error(String(r.status));
+      const rows=await r.json(); sbWarn(false);
+      const k=JSON.stringify(rows); if(k===s.last)return; s.last=k;
+      const snap={forEach:f=>rows.forEach(x=>f({id:x.doc_id,data:()=>JSON.parse(JSON.stringify(x.data))}))};
+      s.cbs.forEach(cb=>cb(snap));
+    }catch(e){ sbWarn(true,e.message==="404"?"A tabela plano_2027 ainda não existe no Supabase da Rotina (rodar plano-2027/supabase-schema.sql). Dá para simular, mas os planos ainda não são salvos.":"Não consegui ler os planos salvos no banco da Rotina ("+e.message+"). Dá para simular, mas confira a conexão antes de salvar."); }
+  }
+  setInterval(()=>{ if(document.visibilityState!=="hidden") Object.keys(subs).forEach(pull); },30000);
+  return {
+    collection:col=>({onSnapshot:cb=>{ (subs[col]=subs[col]||{cbs:[],last:null}).cbs.push(cb); pull(col); }}),
+    doc:path=>{ const i=path.indexOf("/"), col=path.slice(0,i), id=path.slice(i+1); return {
+      onSnapshot:cb=>{ if(col==="base"){ const d=PD.base; setTimeout(()=>cb({exists:!!d,fromCache:false,data:()=>d}),0); } },
+      set:async data=>{
+        const r=await fetch(SB_URL+"/rest/v1/plano_2027?on_conflict=path",{method:"POST",headers:Object.assign({"Prefer":"resolution=merge-duplicates,return=minimal"},SB_H),
+          body:JSON.stringify([{path,colecao:col,doc_id:id,data,updated_at:new Date().toISOString()}])});
+        if(!r.ok){ const e=new Error("salvar"); e.code="HTTP "+r.status; throw e; }
+        if(subs[col]){ subs[col].last=null; pull(col); }
+      }
+    }; }
+  };
+}
+
+// Rotina usa nomes curtos ("Adilson Bonvino"): casa por nome inteiro, depois primeiro+último, depois primeiro+demais, depois primeiro+segundo
+const tkN=s=>normN(s).replace(/[^a-z ]/g,"").split(" ").filter(Boolean);
+function findAdv(n){
+  const q=tkN(n); if(!q.length)return null; const ids=Object.keys(ADV), T=id=>tkN(ADV[id].n);
+  const tests=[t=>t.join(" ")===q.join(" "), t=>t[0]===q[0]&&t[t.length-1]===q[q.length-1], t=>t[0]===q[0]&&q.slice(1).every(x=>t.includes(x)), t=>q.length>1&&t[0]===q[0]&&t[1]===q[1]];
+  for(const f of tests){ const c=ids.filter(id=>f(T(id))); if(c.length===1)return c[0]; }
+  return null;
+}
+
+/* ---------- dados */
+async function boot(){
+  if(!PD.base){$("loading").textContent="Os números base não foram carregados (plano-2027/data.js)."; return}
+  db=sbDb(); user=null; DIAG=PD.diag||null;
+  const timer=0;
+  db.doc("base/2026-11").onSnapshot(s=>{
+    if(!s.exists){ if(!s.fromCache){clearTimeout(timer);$("loading").textContent="Os números base ainda não foram carregados nesta página.";} return;}
+    clearTimeout(timer); const first=!BASE; BASE=s.data(); ADV=BASE.advisors||{};
+    const dt=new Date(BASE.asof+"T12:00:00"); $("asof").textContent="Ponto de partida: Louro, "+(BASE.foto?"foto de "+BASE.foto:"posição de "+dt.toLocaleDateString("pt-BR"));
+    if(first){ $("loading").hidden=true; $("selEq").innerHTML=teams().map(t=>`<option>${t}</option>`).join("");
+      const qs=new URLSearchParams(location.search); let h=location.hash.slice(1);
+      if(SO_ASSESSOR&&(h.startsWith("lider")||h.startsWith("assist")))h="";
+      const qe=qs.get("equipe")||(SO_ASSESSOR?qs.get("lider"):null), te=qe?teamBySlug(slug(qe)):null;
+      if(!h&&qs.get("a")){const hit=findAdv(qs.get("a")); if(hit)h=hit;}
+      if(!h&&te){const f=advsOf(te)[0]; if(f)h=f[0];}
+      if(!SO_ASSESSOR&&!h&&qs.get("lider")){h="lider-"+slug(qs.get("lider"));}
+      if(!SO_ASSESSOR&&!h&&qs.get("assist")!==null){h="assist";}
+      const lt=h.startsWith("lider-")?teamBySlug(h.slice(6)):null;
+      if(h.startsWith("assist")){ const t0=teams()[0], f=advsOf(t0)[0]; cur=f[0]; inputs=loadInputs(cur); fillAdv(t0); openA(h.slice(7)||null,{push:false}); }
+      else if(lt){ const f=advsOf(lt)[0]; cur=f[0]; inputs=loadInputs(cur); fillAdv(lt); openLider(lt,{push:false}); }
+      else { const start=ADV[h]?h:advsOf(teams()[0])[0][0]; openAdv(start,{push:!!ADV[h]}); } }
+    else if(view==="lider"&&!ldirty) renderLider();
+  },e=>{clearTimeout(timer);$("loading").hidden=false;$("loading").textContent="Não foi possível ler os dados ("+(e&&e.code||"erro")+")."});
+  db.collection("planos").onSnapshot(s=>{
+    const prevWho={}; for(const k in PLANS)prevWho[k]=PLANS[k]._who;
+    PLANS={}; s.forEach(doc=>{PLANS[doc.id]=Object.assign(doc.data(),{_who:prevWho[doc.id]})});
+    if(!BASE)return;
+    if(view==="equipe")renderTeam(); else if(view==="lider"){ if(!ldirty)renderLider(); } else if(cur&&!dirty){inputs=loadInputs(cur);render();} else renderStatus();
+    resolveWho();
+  },()=>{});
+  db.collection("assistentes").onSnapshot(s=>{
+    ASSIST={}; s.forEach(doc=>{ASSIST[doc.id]=doc.data()});
+    if(BASE&&view==="assist"){ if(!adirty){ if(acur)ainputs=loadA(acur); renderA(); } else { renderAList(); renderAStatus(); } }
+  },()=>{});
+  db.collection("lideres").onSnapshot(s=>{
+    LIDERES={}; s.forEach(doc=>{LIDERES[doc.id]=doc.data()});
+    if(BASE&&view==="lider"&&lcur){ if(!ldirty){linputs=loadL(lcur);renderLider();} else renderLStatus(); }
+  },()=>{});
+}
+boot();
+})();
+</script>
+
+</body></html>

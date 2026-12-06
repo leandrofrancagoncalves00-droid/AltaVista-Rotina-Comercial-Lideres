@@ -161,6 +161,7 @@
   .back-row{display:flex;align-items:center;gap:10px;}
   .back-btn{display:flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:6px 12px 6px 8px;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--ink-700);}
   .back-btn:hover{border-color:var(--accent);color:var(--accent-ink);}
+  a.back-btn{text-decoration:none;}
   .team-detail h2.title{font-family:var(--font-display);font-size:19px;color:var(--on-bg);}
   .team-summary{font-size:12.5px;color:var(--on-bg-muted);}
   #leaderPlanoBlock{display:flex;flex-direction:column;gap:8px;margin-top:14px;}
@@ -649,6 +650,9 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>
         Link desta equipe
       </button>
+      <a class="back-btn" id="teamPlanoLink" href="plano-2027/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
+        Plano Comercial 2027
+      </a>
     </div>
     <div class="reminder-banner" id="reminderBanner">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -673,6 +677,9 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
         <span id="backToTeamLabel">Equipe</span>
       </button>
+      <a class="back-btn" id="advisorPlanoLink" href="plano-2027/"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>
+        Plano Comercial 2027
+      </a>
     </div>
     <div class="advisor-head">
       <div class="who">
@@ -1901,6 +1908,7 @@
     var weekKey = weekKeyFor(currentMonday);
     var s = teamStats(currentTeam, weekKey);
     $("teamTitle").textContent = currentTeam;
+    $("teamPlanoLink").href = "plano-2027/?equipe=" + encodeURIComponent(currentTeam);
     $("teamSummary").textContent = s.total+" assessor"+(s.total===1?"":"es")+" · "+s.did1a1+" de "+s.total+" fizeram a 1:1 ("+(s.avg===null?"—":s.avg+"%")+") na semana de "+fmtRange(currentMonday);
     var reminderExpired = !!(store.reminderExpiresAt && store.reminderExpiresAt < todayDateStr());
     if(document.activeElement !== $("reminderText")) $("reminderText").value = reminderExpired ? "" : (store.reminderText || "");
@@ -1979,6 +1987,7 @@
 
     $("backToTeamLabel").textContent = currentTeam;
     $("advisorName").textContent = currentAdvisor;
+    $("advisorPlanoLink").href = "plano-2027/?a=" + encodeURIComponent(currentAdvisor) + "&equipe=" + encodeURIComponent(currentTeam);
     $("advisorTeamTag").textContent = currentTeam;
     $("advisorDot").className = "status-dot "+r.status;
     $("advisorPct").textContent = statusLabel(r.status);
