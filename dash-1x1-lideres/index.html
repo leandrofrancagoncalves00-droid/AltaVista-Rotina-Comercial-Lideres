@@ -463,6 +463,7 @@
     CHECKLISTS[key] = { sections:sections, flat:flat, total:flat.length, sectionRanges:sectionRanges };
   }
   registerChecklist("reuniao11", MEETING_SECTIONS);
+  registerChecklist("roteiro11", [{ items:["a","b","c","d"] }]); // roteiro atual da 1x1 (items.reuniao11.roteiro)
   registerChecklist("indicadoresResultado", INDICATORS_SECTIONS);
 
   function isAnswered(val, kind){
@@ -779,7 +780,11 @@
     var obj = items[def.key] || {};
     var answers = obj.answers || [];
     var count = checklistAnswerCount(answers, cl.flat);
-    return { ratio: checklistRatio(answers, cl), touched: count>0 };
+    var r = { ratio: checklistRatio(answers, cl), touched: count>0 };
+    if(def.key !== "reuniao11") return r;
+    var novo = CHECKLISTS.roteiro11, novas = obj.roteiro || [];
+    if(!checklistAnswerCount(novas, novo.flat)) return r;
+    return { ratio: Math.max(r.ratio, checklistRatio(novas, novo)), touched:true };
   }
   function entryFor(weekKey, equipe, nome){
     var wk = weeksData[weekKey];

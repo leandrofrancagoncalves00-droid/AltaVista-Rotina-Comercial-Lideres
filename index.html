@@ -811,7 +811,7 @@
 <div class="overlay" id="settingsOverlay" hidden>
   <div class="panel">
     <h3>Metas semanais por item</h3>
-    <p class="desc">Valores sugeridos como ponto de partida — ajuste conforme a realidade de cada mesa/equipe. A 1:1 de Resultados tem checklist fixo de 12 pontos.</p>
+    <p class="desc">Valores sugeridos como ponto de partida — ajuste conforme a realidade de cada mesa/equipe. A 1:1 de Resultados tem um roteiro fixo de 4 perguntas.</p>
     <div id="targetsList"></div>
     <div class="panel-actions">
       <button class="btn" id="resetTargets">Restaurar padrão</button>
@@ -922,32 +922,19 @@
   }
   var TEAM_MSV_LOOKUP = {"Maximus - SOR":{"score":75.1,"score_prev":77.4,"saude_idx":49.9,"saude_idx_prev":50.3},"Vikings - POA":{"score":72.8,"score_prev":72.3,"saude_idx":48.3,"saude_idx_prev":48.7},"Gold11 - SBC":{"score":71.8,"score_prev":72.7,"saude_idx":50.7,"saude_idx_prev":51.3},"Thunders - CX":{"score":70.1,"score_prev":65.5,"saude_idx":52.2,"saude_idx_prev":52.3},"Desbravadores JK - SP":{"score":69.6,"score_prev":68.8,"saude_idx":49.4,"saude_idx_prev":49.6},"Zênite - SP":{"score":68.9,"score_prev":67.3,"saude_idx":48.2,"saude_idx_prev":48.1},"Nasdaq - SP":{"score":68.5,"score_prev":66.5,"saude_idx":48.3,"saude_idx_prev":48.1},"Dendê Equity - SSA":{"score":68.0,"score_prev":69.4,"saude_idx":50.0,"saude_idx_prev":50.2},"Rota 100":{"score":67.0,"score_prev":65.0,"saude_idx":51.1,"saude_idx_prev":50.5},"Sparta - SP":{"score":67.0,"score_prev":65.7,"saude_idx":56.1,"saude_idx_prev":58.2},"Macanudos - POA":{"score":59.8,"score_prev":60.6,"saude_idx":45.4,"saude_idx_prev":45.7},"Mesa proprietária":{"score":53.1,"score_prev":47.9,"saude_idx":48.6,"saude_idx_prev":47.8},"AV Anywhere":{"score":42.6,"score_prev":44.5,"saude_idx":47.5,"saude_idx_prev":46.6}}; // Modelo de Servir / Saude do cliente agregado por equipe, mesma fonte do MSV_LOOKUP (Modelo de Servir mes 202612, snapshot 2026-12-07; Saude mes 202611; prev = snapshot anterior)
 
+  // Roteiro da 1x1. As respostas ficam em items.reuniao11.roteiro.
   var MEETING_SECTIONS = [
-    { name:"Pré-reunião", note:"Antes da conversa, o líder deve chegar preparado.", items:[
-        "Checar pace do planejamento anual",
-        "Identificar os 2 principais gaps",
-        "Revisar posição nas campanhas ativas",
-        "Analisar o funil do assessor (CRM)",
-        "Separar 1 ou 2 oportunidades que merecem atenção"
-      ]},
-    { name:"Abertura (check-in)", note:"A conversa começa com a pessoa, não com os números.", footer:"Objetivo: entender o contexto antes de analisar os indicadores.", items:[
-        "Como você está?",
-        "O que eu entreguei essa semana?",
-        "O que está travado e como estou resolvendo?",
-        "Boas práticas que podem ser replicadas",
-      ]},
-    { name:"Análise do funil", note:"Diagnosticar a causa do resultado.", items:[
-        "Trabalhou as atividades críticas e Expert Allocation",
-        "Onde está seu maior gargalo hoje?",
-        "O problema é de esforço, abordagem ou conhecimento?"
-      ]},
-    { name:"Plano de ação", note:"Poucas ações, muito claras.", items:[
-        "Definir no máximo 3 ações prioritárias",
-        "No que vou focar a partir dessa reunião?",
-        "Definir o apoio que o líder dará",
-        { t:"Confirmar o compromisso do assessor", k:"scale" },
-        "Registrar a ata e enviar após a reunião"
+    { name:"Roteiro da 1x1", items:[
+        "Como você está essa semana?",
+        "O que você fez de negócios? (Preencher indicadores de resultado)",
+        "O que plantou para as próximas semanas? (Preencher Pipeline)",
+        "Algum resgate programado no decorrer do mês? (Preencher resgates programados)"
       ]}
+  ];
+  // Checklist anterior (por posição, em items.reuniao11.answers): só para as semanas já preenchidas continuarem contando.
+  var MEETING_SECTIONS_ANTIGO = [
+    { items:["a","b","c","d","e"] }, { items:["a","b","c","d"] }, { items:["a","b","c"] },
+    { items:["a","b","c",{ k:"scale" },"e"] }
   ];
 
   var INDICATORS_SECTIONS = [
@@ -977,6 +964,8 @@
     CHECKLISTS[key] = { sections:sections, flat:flat, total:flat.length, sectionRanges:sectionRanges };
   }
   registerChecklist("reuniao11", MEETING_SECTIONS);
+  registerChecklist("reuniao11Antigo", MEETING_SECTIONS_ANTIGO);
+  function answersKey(defKey){ return defKey === "reuniao11" ? "roteiro" : "answers"; }
   registerChecklist("indicadoresResultado", INDICATORS_SECTIONS);
 
   function isAnswered(val, kind){
@@ -1761,9 +1750,14 @@
     if(def.type === "checklist"){
       var cl = CHECKLISTS[def.key];
       var obj = items[def.key] || {};
-      var answers = obj.answers || [];
+      var answers = obj[answersKey(def.key)] || [];
       var count = checklistAnswerCount(answers, cl.flat);
-      return { ratio: checklistRatio(answers, cl), touched: count>0, count:count, total:cl.total };
+      var r = { ratio: checklistRatio(answers, cl), touched: count>0, count:count, total:cl.total };
+      if(def.key !== "reuniao11") return r;
+      var antigo = CHECKLISTS.reuniao11Antigo, velhas = obj.answers || [];
+      var nv = checklistAnswerCount(velhas, antigo.flat);
+      if(!nv) return r;
+      return { ratio: Math.max(r.ratio, checklistRatio(velhas, antigo)), touched:true, count: count || nv, total: count ? cl.total : antigo.total };
     }
     var raw = items[def.key];
     var v = Number(raw)||0;
@@ -3486,7 +3480,7 @@
   function meetingCardHtml(def, items, followUps){
     var cl = CHECKLISTS[def.key];
     var obj = items[def.key] || {};
-    var answers = obj.answers || [];
+    var answers = obj[answersKey(def.key)] || [];
     var ata = obj.ata || "";
     var flatIdx = 0;
     var sectionsHtml = cl.sections.map(function(sec){
@@ -3521,7 +3515,7 @@
         '</div>';
     }).join("");
     var count = checklistAnswerCount(answers, cl.flat);
-    var done = checklistRatio(answers, cl) >= 1;
+    var done = itemRatio(def, items).ratio >= 1;
     var modelo = (obj.modeloServir===undefined || obj.modeloServir===null) ? "" : obj.modeloServir;
     return '<div class="meeting-card'+(done?" done":"")+'" data-def-key="'+def.key+'">'+
       '<div class="meeting-top">'+
@@ -3587,7 +3581,9 @@
         var entry = entryFor(weekKey, equipe, nome, true);
         entry.items[key] = entry.items[key] || { answers:[], ata:"" };
         var idx = Number(box.getAttribute("data-meeting-idx"));
-        entry.items[key].answers[idx] = box.checked;
+        var ak = answersKey(key);
+        entry.items[key][ak] = entry.items[key][ak] || [];
+        entry.items[key][ak][idx] = box.checked;
         persist();
         var row = box.closest(".check-row");
         if(row) row.classList.toggle("checked", box.checked);
@@ -3849,9 +3845,7 @@
       var key = card.getAttribute("data-def-key");
       var cl = CHECKLISTS[key];
       if(!cl) return;
-      var obj = items[key] || {};
-      var answers = obj.answers || [];
-      card.classList.toggle("done", checklistRatio(answers, cl) >= 1);
+      card.classList.toggle("done", itemRatio({ key:key, type:"checklist" }, items).ratio >= 1);
     });
   }
 
