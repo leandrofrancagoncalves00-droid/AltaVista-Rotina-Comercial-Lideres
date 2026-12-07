@@ -456,6 +456,26 @@
   .deal-concluir-btn:hover{background:var(--success-soft);}
   .deal-card.deal-done .deal-concluir-btn{background:var(--success);color:#fff;}
   .pipeline-empty{font-size:12px;color:var(--ink-500);font-style:italic;padding:4px 0;}
+  .resg-resumo{display:flex;flex-wrap:wrap;gap:8px;}
+  .resg-stat{display:flex;flex-direction:column;gap:1px;padding:6px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);}
+  .resg-stat span{font-size:10px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.04em;}
+  .resg-stat b{font-family:var(--font-mono);font-size:17px;color:var(--ink-900);white-space:nowrap;}
+  .resg-stat.aberto b{color:var(--critical);}
+  .resg-stat.revertido b{color:var(--success);}
+  .deal-card.resg-revertido{background:var(--success-soft);border-color:var(--success);}
+  .deal-card.resg-resgatado{opacity:.75;}
+  .resg-tag{font-size:10.5px;font-weight:700;color:var(--critical);white-space:nowrap;}
+  .resg-acao{width:100%;min-height:44px;padding:7px 9px;border-radius:6px;border:1px solid var(--border);background:var(--surface);font-size:12px;resize:vertical;font-family:var(--font-body);color:var(--ink-900);}
+  .resg-nenhum{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-700);}
+  .resg-table-wrap{overflow-x:auto;}
+  .resg-table{width:100%;border-collapse:collapse;font-size:12px;}
+  .resg-table th{text-align:left;font-size:10px;color:var(--ink-500);text-transform:uppercase;letter-spacing:.02em;padding:4px 5px;border-bottom:1px solid var(--border);}
+  .resg-table td{padding:6px 5px;vertical-align:top;border-bottom:1px solid var(--border);color:var(--ink-900);}
+  .resg-table .num{text-align:right;white-space:nowrap;font-family:var(--font-mono);}
+  .resg-table tr[data-nome],.resg-table tr[data-team]{cursor:pointer;}
+  .resg-table tr[data-nome]:hover,.resg-table tr[data-team]:hover{background:var(--surface-2);}
+  .resg-faltam{font-size:11.5px;color:var(--ink-500);}
+  #overviewResgates,#teamResgates{margin-top:14px;margin-bottom:14px;}
 
   .prev-notes-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;flex-direction:column;gap:6px;}
   .prev-notes-card .pn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
@@ -638,6 +658,7 @@
       <span class="hint" id="overviewHint"></span>
     </div>
     <div class="teams-grid" id="teamsGrid"></div>
+    <div id="overviewResgates"></div>
   </section>
 
   <section id="teamView" class="team-detail" hidden>
@@ -668,6 +689,7 @@
     <p class="team-summary" id="teamSummary"></p>
     <div id="leaderPlanoBlock"></div>
     <div id="leaderCarteiraWrap" hidden><button type="button" class="leader-carteira-head" id="leaderCarteiraHead"></button><div id="leaderCarteiraBlock"></div></div>
+    <div id="teamResgates"></div>
     <div class="advisor-list" id="advisorList"></div>
   </section>
 
@@ -744,6 +766,18 @@
         <button type="button" class="btn primary" id="addDealBtn">+ Negócio</button>
       </div>
       <div id="pipelineList" class="pipeline-list"></div>
+    </div>
+
+    <div class="pipeline-section">
+      <div class="pipeline-head">
+        <div>
+          <h3>Resgates programados</h3>
+          <p class="desc">Pergunte ao assessor quais resgates ele tem programados para o mês e o que está sendo feito. Fica salvo e não reseta toda semana.</p>
+        </div>
+        <button type="button" class="btn primary" id="addResgateBtn">+ Resgate</button>
+      </div>
+      <div id="resgateResumo"></div>
+      <div id="resgateList" class="pipeline-list"></div>
     </div>
 
     <div id="prevNotesBlock"></div>
@@ -1316,6 +1350,10 @@
       if(!due(d.pipe[k])) return;
       var p = k.split("|"); pushPipeline(p[0], p[1]);
     });
+    Object.keys(d.resg || {}).forEach(function(k){
+      if(!due(d.resg[k])) return;
+      var p = k.split("|"); pushResgates(p[0], p[1]);
+    });
     if(d.reminder && d.reminder.team && due(d.reminder.team)) pushReminder(store.reminderText || "", store.reminderExpiresAt || "");
   }
 
@@ -1411,6 +1449,43 @@
     });
   }
 
+  var sendingResgates = {};
+  function pushResgates(equipe, nome){
+    var key = equipe + "|" + nome;
+    var ts = markDirty("resg", key);
+    if(sendingResgates[key]) return;
+    sendingResgates[key] = true;
+    var rows = getResgates(equipe, nome).map(function(r){
+      return {
+        resgate_id: key + "|" + r.id,
+        equipe: equipe, nome: nome,
+        cliente: r.cliente || "", motivo: r.motivo || "", status: r.status || "", acao: r.acao || "",
+        valor: (r.valor===""||r.valor===undefined||r.valor===null) ? null : Number(r.valor),
+        data_prevista: r.data || "",
+        updated_at: new Date().toISOString()
+      };
+    });
+    setSyncFlag("syncing", "Sincronizando…");
+    // Primeiro grava (upsert) e só depois apaga o que foi removido: uma falha no meio não perde nada.
+    var gravar = rows.length
+      ? fetch(sbUrl("resgates?on_conflict=resgate_id"), { method:"POST", headers: sbHeaders({ "Prefer":"resolution=merge-duplicates,return=minimal" }), body: JSON.stringify(rows) })
+      : Promise.resolve({ ok:true });
+    gravar.then(function(r){
+      if(!r.ok) throw new Error("http " + r.status);
+      var filtro = "resgates?equipe=eq." + encodeURIComponent(equipe) + "&nome=eq." + encodeURIComponent(nome);
+      if(rows.length) filtro += "&resgate_id=not.in.(" + rows.map(function(x){ return encodeURIComponent('"' + x.resgate_id + '"'); }).join(",") + ")";
+      return fetch(sbUrl(filtro), { method:"DELETE", headers: sbHeaders({ "Prefer":"return=minimal" }) });
+    }).then(function(r2){
+      if(!r2.ok) throw new Error("http " + r2.status);
+      clearDirty("resg", key, ts);
+      setSyncFlag("synced", "Sincronizado");
+    }).catch(function(){
+      setSyncFlag("error", "Falha ao sincronizar — será reenviado");
+    }).then(function(){
+      delete sendingResgates[key];
+    });
+  }
+
   // Evita que o pull automático (a cada 25s) redesenhe a tela e "feche" um campo
   // de texto que o líder está digitando naquele momento — os dados já ficam
   // salvos por baixo (via markRecentWrite), só a repintura da tela é adiada.
@@ -1496,9 +1571,10 @@
       withSmallTables ? getAllJson("advisor_meta?select=*", "equipe.asc,nome.asc") : Promise.resolve(null),
       withSmallTables ? getAllJson("pipeline_deals?select=*", "id.asc") : Promise.resolve(null),
       getJson("app_notices?select=*").catch(function(){ return []; }),
-      withSmallTables ? getAllJson("leader_weekly_notes?select=equipe,week_key,plano_acao,plano_status", "equipe.asc,week_key.asc").catch(function(){ return null; }) : Promise.resolve(null)
+      withSmallTables ? getAllJson("leader_weekly_notes?select=equipe,week_key,plano_acao,plano_status", "equipe.asc,week_key.asc").catch(function(){ return null; }) : Promise.resolve(null),
+      withSmallTables ? getAllJson("resgates?select=*", "id.asc").catch(function(){ return null; }) : Promise.resolve(null)
     ]).then(function(results){
-      var entriesRes = results[0], metas = results[1], deals = results[2], notices = results[3] || [], leaderNotes = results[4];
+      var entriesRes = results[0], metas = results[1], deals = results[2], notices = results[3] || [], leaderNotes = results[4], resgRows = results[5];
       var entries = entriesRes.rows;
       if(!Array.isArray(entries) || (metas !== null && !Array.isArray(metas)) || (deals !== null && !Array.isArray(deals))) throw new Error("bad response");
       // Primeira carga desta versão: cópias locais com conteúdo que ainda não existem
@@ -1633,6 +1709,19 @@
       store.reminderText = reminderText;
       store.reminderExpiresAt = reminderExpiresAt;
       store.leaderPlanos = leaderPlanos;
+      // Resgates: se a tabela não respondeu, mantém a cópia local.
+      if(Array.isArray(resgRows)){
+        var resg = {};
+        resgRows.forEach(function(row){
+          var key = row.equipe + "|" + row.nome;
+          resg[key] = resg[key] || [];
+          resg[key].push({ id: String(row.resgate_id).split("|").slice(2).join("|") || genId(), cliente: row.cliente || "", valor: row.valor===null?"":row.valor, data: row.data_prevista || "", motivo: row.motivo || "", status: row.status || "", acao: row.acao || "" });
+        });
+        Object.keys((store.dirty && store.dirty.resg) || {}).forEach(function(key){
+          resg[key] = (store.resgates && store.resgates[key]) || [];
+        });
+        store.resgates = resg;
+      }
       persist();
       var recovered = pullFailures > 0;
       pullFailures = 0;
@@ -1895,6 +1984,7 @@
     Array.prototype.forEach.call($("teamsGrid").querySelectorAll(".team-card"), function(btn){
       btn.addEventListener("click", function(){ showTeam(btn.getAttribute("data-team")); });
     });
+    renderOverviewResgates();
   }
 
   function chipHtml(def, items){
@@ -1953,6 +2043,7 @@
     }
 
     renderLeaderCarteira(currentTeam);
+    renderTeamResgates();
 
     var advisors = ADVISORS.filter(function(a){ return a.equipe===currentTeam; })
       .sort(function(a,b){ return a.nome.localeCompare(b.nome,"pt-BR"); });
@@ -2028,6 +2119,7 @@
 
     renderQuadrant();
     renderPipeline();
+    renderResgates();
     renderMsvBlock(currentAdvisor);
     renderSniperBlock(currentAdvisor);
     renderMissoesBlock(currentTeam, currentAdvisor);
@@ -2615,6 +2707,198 @@
         flashSave();
         pushPipeline(currentTeam, currentAdvisor);
       });
+    });
+  }
+
+  // ---- Resgates programados (mapa do mês, por assessor) ----
+  var RESG_STATUS = ["Programado","Em retenção","Revertido","Resgatado"];
+  var RESG_MOTIVOS = ["Compra de imóvel ou bem","Despesas pessoais","Capital para empresa","Impostos","Outra instituição","Insatisfação","Outro"];
+  var RESG_NENHUM = "Sem resgate";
+  var MESES_CURTOS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+  function getResgates(equipe, nome){ return (store.resgates && store.resgates[scheduleKey(equipe,nome)]) || []; }
+  function setResgates(equipe, nome, list){
+    store.resgates = store.resgates || {};
+    store.resgates[scheduleKey(equipe,nome)] = list;
+    persist();
+  }
+  // Mês de referência = mês da quinta-feira da semana que está na tela.
+  function resgMes(){
+    var d = new Date(currentMonday); d.setDate(d.getDate()+3);
+    return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0");
+  }
+  function resgMesLabel(m){ return MESES_CURTOS[Number(m.slice(5,7))-1] + "/" + m.slice(0,4); }
+  function resgAberto(r){ return r.status !== "Revertido" && r.status !== "Resgatado" && r.status !== RESG_NENHUM; }
+  // Aparece no mês: o que tem data no mês ou sem data, e o que segue em aberto (atrasado ou futuro).
+  function resgVisivel(r, m){
+    if(r.status === RESG_NENHUM) return false;
+    var rm = (r.data || "").slice(0,7);
+    return !rm || rm === m || resgAberto(r);
+  }
+  // Entra na soma do mês: data no mês, sem data, ou atrasado ainda em aberto.
+  function resgConta(r, m){
+    if(r.status === RESG_NENHUM) return false;
+    var rm = (r.data || "").slice(0,7);
+    return !rm || rm === m || (rm < m && resgAberto(r));
+  }
+  function resgTotais(list, m){
+    var t = { aberto:0, revertido:0, resgatado:0 };
+    list.forEach(function(r){
+      if(!resgConta(r, m)) return;
+      var v = Number(r.valor) || 0;
+      if(r.status === "Revertido") t.revertido += v; else if(r.status === "Resgatado") t.resgatado += v; else t.aberto += v;
+    });
+    return t;
+  }
+  function resgSemResgate(list, m){ return list.some(function(r){ return r.status === RESG_NENHUM && r.data === m; }); }
+  function resgMapeado(list, m){ return resgSemResgate(list, m) || list.some(function(r){ return resgConta(r, m); }); }
+  function resgDinheiro(v){
+    if(!v) return "R$ 0";
+    if(v >= 1e6) return "R$ " + (v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:2}) + " mi";
+    if(v >= 1e3) return "R$ " + (v/1e3).toLocaleString("pt-BR",{maximumFractionDigits:0}) + " mil";
+    return "R$ " + v.toLocaleString("pt-BR");
+  }
+  function resgDataCurta(d){ return d ? d.slice(8,10) + "/" + d.slice(5,7) : "sem data"; }
+  function resgStatsHtml(t, m){
+    return '<div class="resg-stat aberto"><span>A sair em '+resgMesLabel(m)+'</span><b>'+resgDinheiro(t.aberto)+'</b></div>'+
+      '<div class="resg-stat revertido"><span>Revertido</span><b>'+resgDinheiro(t.revertido)+'</b></div>'+
+      '<div class="resg-stat"><span>Já resgatado</span><b>'+resgDinheiro(t.resgatado)+'</b></div>';
+  }
+
+  var resgateSyncTimer = null;
+  function scheduleResgateSync(){
+    var equipe = currentTeam, nome = currentAdvisor;
+    markDirty("resg", scheduleKey(equipe, nome));
+    clearTimeout(resgateSyncTimer);
+    resgateSyncTimer = setTimeout(function(){ pushResgates(equipe, nome); }, 900);
+  }
+
+  function renderResgateResumo(){
+    var list = getResgates(currentTeam, currentAdvisor), m = resgMes();
+    var temNoMes = list.some(function(r){ return resgConta(r, m); });
+    $("resgateResumo").innerHTML = temNoMes
+      ? '<div class="resg-resumo">'+resgStatsHtml(resgTotais(list, m), m)+'</div>'
+      : '<label class="resg-nenhum"><input type="checkbox" id="resgNenhum"'+(resgSemResgate(list, m)?' checked':'')+'> Perguntei: nenhum resgate programado para '+resgMesLabel(m)+'</label>';
+    var chk = $("resgNenhum");
+    if(chk) chk.onchange = function(){
+      var l = getResgates(currentTeam, currentAdvisor).filter(function(r){ return !(r.status === RESG_NENHUM && r.data === m); });
+      if(chk.checked) l.push({ id: genId(), status: RESG_NENHUM, data: m, cliente:"", valor:"", motivo:"", acao:"" });
+      setResgates(currentTeam, currentAdvisor, l);
+      flashSave();
+      scheduleResgateSync();
+    };
+  }
+
+  function renderResgates(){
+    var list = getResgates(currentTeam, currentAdvisor), m = resgMes();
+    var box = $("resgateList");
+    renderResgateResumo();
+    var visiveis = list.filter(function(r){ return resgVisivel(r, m); });
+    if(!visiveis.length){
+      box.innerHTML = '<p class="pipeline-empty">Nenhum resgate cadastrado.</p>';
+      return;
+    }
+    var opts = function(arr, sel){ return arr.map(function(o){ return '<option value="'+esc(o)+'"'+(sel===o?' selected':'')+'>'+esc(o)+'</option>'; }).join(""); };
+    box.innerHTML = visiveis.map(function(r){
+      var rm = (r.data || "").slice(0,7);
+      var tag = resgAberto(r) && r.data && r.data < todayDateStr() ? '<span class="resg-tag">data passou</span>' : (rm && rm > m ? '<span class="resg-tag">'+resgMesLabel(rm)+'</span>' : '');
+      var cls = r.status === "Revertido" ? " resg-revertido" : r.status === "Resgatado" ? " resg-resgatado" : "";
+      return '<div class="deal-card'+cls+'" data-rid="'+esc(r.id)+'">'+
+        '<div class="dc-top">'+
+          '<input type="text" class="dc-title" data-resg-field="cliente" placeholder="Cliente (nome ou código)" value="'+esc(r.cliente||"")+'">'+tag+
+          '<button type="button" class="del-btn" title="Remover resgate">×</button>'+
+        '</div>'+
+        '<div class="deal-fields">'+
+          '<label>Valor (R$)<input type="text" inputmode="numeric" data-resg-field="valor" placeholder="0" value="'+(r.valor?formatValorDigits(String(r.valor)):"")+'"></label>'+
+          '<label>Data prevista<input type="date" data-resg-field="data" value="'+esc(r.data||"")+'"></label>'+
+          '<label>Motivo<select data-resg-field="motivo"><option value="">Selecione</option>'+opts(RESG_MOTIVOS, r.motivo)+'</select></label>'+
+          '<label>Situação<select data-resg-field="status">'+opts(RESG_STATUS, r.status)+'</select></label>'+
+        '</div>'+
+        '<textarea class="resg-acao" data-resg-field="acao" placeholder="O que está sendo feito para reter? (próximo passo, quem e até quando)">'+esc(r.acao||"")+'</textarea>'+
+      '</div>';
+    }).join("");
+
+    Array.prototype.forEach.call(box.querySelectorAll(".deal-card"), function(card){
+      var id = card.getAttribute("data-rid");
+      Array.prototype.forEach.call(card.querySelectorAll("[data-resg-field]"), function(el){
+        var campo = el.getAttribute("data-resg-field");
+        el.addEventListener(el.tagName==="SELECT" ? "change" : "input", function(){
+          var l = getResgates(currentTeam, currentAdvisor);
+          var item = l.filter(function(r){ return r.id === id; })[0];
+          if(!item) return;
+          if(campo === "valor"){
+            var digits = el.value.replace(/\D/g,"");
+            el.value = formatValorDigits(digits);
+            item.valor = digits;
+          } else {
+            item[campo] = el.value;
+          }
+          setResgates(currentTeam, currentAdvisor, l);
+          flashSave();
+          scheduleResgateSync();
+          if(campo === "status") renderResgates(); else renderResgateResumo();
+        });
+      });
+      card.querySelector(".del-btn").addEventListener("click", function(){
+        if(!confirm("Remover este resgate? Se ele aconteceu ou foi revertido, prefira mudar a Situação para manter o histórico.")) return;
+        setResgates(currentTeam, currentAdvisor, getResgates(currentTeam, currentAdvisor).filter(function(r){ return r.id !== id; }));
+        renderResgates();
+        flashSave();
+        scheduleResgateSync();
+      });
+    });
+  }
+
+  function renderTeamResgates(){
+    var box = $("teamResgates"), m = resgMes(), team = currentTeam;
+    var nomes = ADVISORS.filter(function(a){ return a.equipe === team; }).map(function(a){ return a.nome; });
+    var linhas = [], faltam = [], todos = [];
+    nomes.forEach(function(n){
+      var l = getResgates(team, n);
+      if(!resgMapeado(l, m)) faltam.push(n);
+      l.forEach(function(r){ if(resgConta(r, m)){ linhas.push({ nome:n, r:r }); todos.push(r); } });
+    });
+    linhas.sort(function(a,b){ return (resgAberto(b.r)-resgAberto(a.r)) || ((Number(b.r.valor)||0) - (Number(a.r.valor)||0)); });
+    box.innerHTML = '<div class="pipeline-section">'+
+      '<div class="pipeline-head"><div><h3>Resgates programados da equipe · '+resgMesLabel(m)+'</h3>'+
+      '<p class="desc">'+(nomes.length-faltam.length)+' de '+nomes.length+' assessores mapeados. Clique na linha para abrir o assessor.</p></div></div>'+
+      '<div class="resg-resumo">'+resgStatsHtml(resgTotais(todos, m), m)+'</div>'+
+      (linhas.length ? '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th>Cliente</th><th class="num">Valor</th><th>Data</th><th>Motivo</th><th>Situação</th></tr>'+
+        linhas.map(function(x){
+          return '<tr data-nome="'+esc(x.nome)+'"><td>'+esc(x.nome)+'</td><td>'+esc(x.r.cliente||"—")+'</td><td class="num">'+resgDinheiro(Number(x.r.valor)||0)+'</td><td>'+resgDataCurta(x.r.data)+'</td><td>'+esc(x.r.motivo||"—")+'</td><td>'+esc(x.r.status||"")+'</td></tr>';
+        }).join("")+'</table></div>' : '')+
+      (faltam.length ? '<p class="resg-faltam"><b>Falta perguntar:</b> '+faltam.map(esc).join(", ")+'</p>' : '')+
+    '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll("tr[data-nome]"), function(tr_){
+      tr_.addEventListener("click", function(){ showAdvisor(team, tr_.getAttribute("data-nome")); });
+    });
+  }
+
+  function renderOverviewResgates(){
+    var box = $("overviewResgates"), m = resgMes();
+    var geral = [], mapeados = 0, total = 0;
+    var linhas = TEAMS.map(function(t){
+      var nomes = ADVISORS.filter(function(a){ return a.equipe === t; }).map(function(a){ return a.nome; });
+      var todos = [], ok = 0;
+      nomes.forEach(function(n){
+        var l = getResgates(t, n);
+        if(resgMapeado(l, m)) ok++;
+        l.forEach(function(r){ if(resgConta(r, m)) todos.push(r); });
+      });
+      geral = geral.concat(todos); mapeados += ok; total += nomes.length;
+      return { team:t, t:resgTotais(todos, m), ok:ok, n:nomes.length };
+    });
+    linhas.sort(function(a,b){ return (b.t.aberto - a.t.aberto) || a.team.localeCompare(b.team); });
+    box.innerHTML = '<div class="pipeline-section">'+
+      '<div class="pipeline-head"><div><h3>Mapa de resgates · '+resgMesLabel(m)+'</h3>'+
+      '<p class="desc">'+mapeados+' de '+total+' assessores mapeados. Clique na equipe para ver os clientes.</p></div></div>'+
+      '<div class="resg-resumo">'+resgStatsHtml(resgTotais(geral, m), m)+'</div>'+
+      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Equipe</th><th class="num">A sair</th><th class="num">Revertido</th><th class="num">Resgatado</th><th class="num">Mapeados</th></tr>'+
+        linhas.map(function(x){
+          return '<tr data-team="'+esc(x.team)+'"><td>'+esc(x.team)+'</td><td class="num">'+resgDinheiro(x.t.aberto)+'</td><td class="num">'+resgDinheiro(x.t.revertido)+'</td><td class="num">'+resgDinheiro(x.t.resgatado)+'</td><td class="num">'+x.ok+' de '+x.n+'</td></tr>';
+        }).join("")+'</table></div>'+
+    '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll("tr[data-team]"), function(tr_){
+      tr_.addEventListener("click", function(){ showTeam(tr_.getAttribute("data-team")); });
     });
   }
 
@@ -3672,6 +3956,7 @@
     store.targets = Object.assign({}, store.targets, incoming.targets||{});
     store.schedule = Object.assign({}, store.schedule, incoming.schedule||{});
     store.pipeline = Object.assign({}, store.pipeline, incoming.pipeline||{});
+    store.resgates = Object.assign({}, store.resgates, incoming.resgates||{});
     store.quadrant = Object.assign({}, store.quadrant, incoming.quadrant||{});
     persist();
     renderAll();
@@ -3726,6 +4011,15 @@
     setPipeline(currentTeam, currentAdvisor, list);
     renderPipeline();
     pushPipeline(currentTeam, currentAdvisor);
+  });
+
+  $("addResgateBtn").addEventListener("click", function(){
+    var m = resgMes();
+    var list = getResgates(currentTeam, currentAdvisor).filter(function(r){ return !(r.status === RESG_NENHUM && r.data === m); });
+    list.unshift({ id: genId(), cliente:"", valor:"", data:"", motivo:"", status:RESG_STATUS[0], acao:"" });
+    setResgates(currentTeam, currentAdvisor, list);
+    renderResgates();
+    scheduleResgateSync();
   });
 
   TEAMS.forEach(function(t){
