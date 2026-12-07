@@ -185,7 +185,7 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
   <section id="viewEquipe" hidden>
     <div class="who"><h2 id="eqName"></h2><span class="sub" id="eqCount"></span></div>
     <div class="tbl-wrap card" style="padding:4px 8px"><table class="team" id="teamTbl"></table></div>
-    <div class="note">Clique num assessor para abrir o plano. "Sugestão" quer dizer que o plano ainda não foi salvo e mostra as premissas iniciais.</div>
+    <div class="note">Clique num assessor para abrir o plano. "✓ Preenchido" = plano salvo pelo líder (com a data); "Pendente" = ainda não salvo, a linha mostra as premissas iniciais. Os planos feitos na Rotina Comercial chegam aqui todo dia de manhã.</div>
   </section>
 
   <section id="viewLider" hidden>
@@ -227,7 +227,7 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
     <span class="sub" id="saveInfo">As alterações ficam só nesta tela até você salvar.</span>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="btn" id="btnReset">Voltar às sugestões</button>
-      <button class="btn primary" id="btnSave">Salvar plano</button>
+      <button class="btn primary" id="btnSave">Salvar agora</button>
     </div>
   </div>
 </div>
@@ -400,12 +400,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tipo]"); i
 function renderStatus(){
   const p=PLANS[cur], st=$("status"), info=$("saveInfo");
   st.className="chip"+(dirty?" dirty":p?" saved":"");
-  st.textContent=dirty?"Alterações não salvas":p?"Plano salvo":"Sugestão inicial";
+  st.textContent=dirty?"Salvando…":p?"✓ Plano salvo":"Sugestão inicial";
   if(!canWrite){info.textContent="Você pode simular, mas não tem permissão para salvar neste plano.";}
-  else if(dirty) info.textContent="As alterações ficam só nesta tela até você salvar.";
-  else if(p){info.textContent="Salvo em "+new Date(p.updatedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+(p._who?" por "+p._who:"");}
-  else info.textContent="Este plano ainda mostra as premissas sugeridas.";
-  $("btnSave").disabled=!canWrite||!dirty;
+  else if(dirty) info.textContent="Salvamento automático: suas alterações são gravadas em instantes.";
+  else if(p){info.textContent="Salvo automaticamente em "+new Date(p.updatedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})+(p._who?" por "+p._who:"");}
+  else info.textContent="Este plano ainda mostra as premissas sugeridas. Ao mexer em qualquer campo ele é salvo sozinho; se concordar com tudo como está, clique em Salvar agora.";
+  $("btnSave").disabled=!canWrite||(!dirty&&!!p); schedSave();
 }
 async function resolveWho(){
   if(!user)return; const ids=[...new Set(Object.values(PLANS).map(p=>p.updatedBy).filter(Boolean))]; if(!ids.length)return;
@@ -432,7 +432,7 @@ function teams(){return [...new Set(Object.values(ADV).map(a=>a.e))].sort((a,b)=
 function advsOf(t){return Object.entries(ADV).filter(([,a])=>a.e===t).sort((x,y)=>x[1].n.localeCompare(y[1].n,"pt-BR"))}
 function fillAdv(t){$("selAdv").innerHTML=advsOf(t).map(([id,a])=>`<option value="${id}">${a.n}</option>`).join("")}
 function openAdv(id,{push=true}={}){
-  if(!ADV[id])return; if(dirty&&cur&&cur!==id&&!guard())return;
+  if(!ADV[id])return; if(dirty&&cur&&cur!==id)savePlan({flush:true});
   cur=id; const a=ADV[id];
   $("selEq").value=a.e; fillAdv(a.e); $("selAdv").value=id;
   inputs=loadInputs(id); dirty=false;
@@ -463,13 +463,13 @@ function renderTeam(){
   let T={net:0,netA:0,rec:0,recA:0,cap:0,con:0};
   const rows=list.map(([id,a])=>{const x=loadInputs(id), r=calc(x,a); T.net+=x.net;T.netA+=r.netAlvo;T.rec+=r.recAtual;T.recA+=r.recAlvo;T.cap+=r.capMes;
     const p=PLANS[id];
-    return `<tr data-id="${id}" tabindex="0"><td>${a.n}</td><td class="num">${mi(x.net)}</td><td class="num">${mi(r.netAlvo)}</td><td class="num">${brl(r.recAtual)}</td><td class="num">${brl(r.recAlvo)}</td><td class="num">${brl(r.capMes)}</td><td>${x.comTipo||x.comDesc?esc((x.comTipo?x.comTipo+(x.comDesc?": ":""):"")+(x.comDesc.length>60?x.comDesc.slice(0,60)+"…":x.comDesc)):'<span class="sub">A perguntar</span>'}</td><td><span class="chip ${p?"saved":""}">${p?"Salvo":"Sugestão"}</span></td></tr>`}).join("");
+    return `<tr data-id="${id}" tabindex="0"><td>${a.n}</td><td class="num">${mi(x.net)}</td><td class="num">${mi(r.netAlvo)}</td><td class="num">${brl(r.recAtual)}</td><td class="num">${brl(r.recAlvo)}</td><td class="num">${brl(r.capMes)}</td><td>${x.comTipo||x.comDesc?esc((x.comTipo?x.comTipo+(x.comDesc?": ":""):"")+(x.comDesc.length>60?x.comDesc.slice(0,60)+"…":x.comDesc)):'<span class="sub">A perguntar</span>'}</td><td><span class="chip ${p?"saved":""}">${p?"✓ Preenchido"+(p.updatedAt?" em "+new Date(p.updatedAt).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):""):"Pendente"}</span></td></tr>`}).join("");
   $("teamTbl").innerHTML=`<thead><tr><th>Assessor</th><th>NET hoje</th><th>NET alvo dez/27</th><th>Receita/mês hoje</th><th>Receita/mês alvo</th><th>Captação/mês</th><th>Comemoração</th><th>Status</th></tr></thead><tbody>${rows}</tbody>
    <tfoot><tr><td>Equipe</td><td class="num">${mi(T.net)}</td><td class="num">${mi(T.netA)}</td><td class="num">${brl(T.rec)}</td><td class="num">${brl(T.recA)}</td><td class="num">${brl(T.cap)}</td><td></td><td></td></tr></tfoot>`;
 }
 $("teamTbl").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]");if(tr)openAdv(tr.dataset.id)});
 $("teamTbl").addEventListener("keydown",e=>{const tr=e.target.closest("tr[data-id]");if(tr&&e.key==="Enter")openAdv(tr.dataset.id)});
-$("selEq").addEventListener("change",()=>{const t=$("selEq").value; if(view==="lider"){openLider(t);return} if(view==="equipe"){ if(dirty&&!guard())return; dirty=false; fillAdv(t); renderTeam(); } else { const first=advsOf(t)[0]; if(first)openAdv(first[0]); }});
+$("selEq").addEventListener("change",()=>{const t=$("selEq").value; if(view==="lider"){openLider(t);return} if(view==="equipe"){ if(dirty)savePlan({flush:true}); fillAdv(t); renderTeam(); } else { const first=advsOf(t)[0]; if(first)openAdv(first[0]); }});
 $("selAdv").addEventListener("change",()=>openAdv($("selAdv").value));
 $("tabPlano").addEventListener("click",()=>{ if(!cur||ADV[cur].e!==$("selEq").value){const f=advsOf($("selEq").value)[0]; if(f)openAdv(f[0]); } else setView("plano")});
 $("tabEquipe").addEventListener("click",()=>setView("equipe"));
@@ -480,11 +480,19 @@ $("btnReset").addEventListener("click",()=>{
   if(Date.now()-resetArm>5000){resetArm=Date.now();$("btnReset").textContent="Clique de novo para confirmar";setTimeout(()=>{$("btnReset").textContent="Voltar às sugestões"},5000);return}
   resetArm=0;$("btnReset").textContent="Voltar às sugestões"; inputs=defaults(ADV[cur]); dirty=true; render();
 });
-$("btnSave").addEventListener("click",async()=>{
-  if(!db||!dirty)return; const id=cur, btn=$("btnSave"); btn.disabled=true; btn.textContent="Salvando…";
-  const data={inputs:JSON.parse(JSON.stringify(inputs)),nome:ADV[id].n,equipe:ADV[id].e,updatedAt:Date.now()};
-  try{ if(user){try{data.updatedBy=await user.id()}catch(e){}} await db.doc("planos/"+id).set(data); PLANS[id]=Object.assign({},data,{_who:PLANS[id]&&PLANS[id]._who}); if(id===cur)dirty=false; btn.textContent="Salvar plano"; renderStatus(); resolveWho(); }
-  catch(e){ btn.textContent="Salvar plano"; const c=e&&e.code; if(c==="permission_denied"||c==="not_granted"){canWrite=false;} $("saveInfo").textContent=canWrite?"Não foi possível salvar agora. Tente de novo em instantes.":"Você não tem permissão para salvar planos aqui. Peça acesso de edição ao dono da página."; btn.disabled=!canWrite; }
+/* salvamento automático do plano do assessor: grava ~1,5 s depois da última alteração, ao trocar de assessor e ao sair da página */
+let saveTimer=0, saving=false, saveAgain=false;
+function schedSave(){ clearTimeout(saveTimer); if(!db||!canWrite||!dirty||!cur)return; saveTimer=setTimeout(()=>savePlan(),1500); }
+$("btnSave").addEventListener("click",()=>savePlan({manual:true}));
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden")savePlan({flush:true}); });
+window.addEventListener("pagehide",()=>savePlan({flush:true}));
+const savePlan=(f=>f)(async(o={})=>{
+  clearTimeout(saveTimer); if(!db||!cur||!canWrite)return; if(!dirty&&!(o.manual&&!PLANS[cur]))return;
+  if(saving&&!o.flush){saveAgain=true;return}
+  saving=true; saveAgain=false; const id=cur, snap=JSON.stringify(inputs), btn=$("btnSave"); btn.disabled=true; btn.textContent="Salvando…";
+  const data={inputs:JSON.parse(snap),nome:ADV[id].n,equipe:ADV[id].e,updatedAt:Date.now()};
+  try{ if(user){try{data.updatedBy=await user.id()}catch(e){}} await db.doc("planos/"+id).set(data); PLANS[id]=Object.assign({},data,{_who:PLANS[id]&&PLANS[id]._who}); if(id===cur&&JSON.stringify(inputs)===snap)dirty=false; saving=false; btn.textContent="Salvar agora"; if(id===cur)renderStatus(); resolveWho(); if(saveAgain)schedSave(); }
+  catch(e){ saving=false; btn.textContent="Salvar agora"; const c=e&&e.code; if(c==="permission_denied"||c==="not_granted"){canWrite=false;} $("saveInfo").textContent=canWrite?"Não foi possível salvar agora; tento de novo em instantes.":"Você não tem permissão para salvar planos aqui. Peça acesso de edição ao dono da página."; btn.disabled=!canWrite; if(canWrite){clearTimeout(saveTimer);saveTimer=setTimeout(()=>savePlan(),10000);} }
 });
 
 /* ---------- plano do líder (modelo de remuneração da liderança AV, jul/2026) */
@@ -846,7 +854,7 @@ function sbDb(){
     doc:path=>{ const i=path.indexOf("/"), col=path.slice(0,i), id=path.slice(i+1); return {
       onSnapshot:cb=>{ if(col==="base"){ const d=PD.base; setTimeout(()=>cb({exists:!!d,fromCache:false,data:()=>d}),0); } },
       set:async data=>{
-        const r=await fetch(SB_URL+"/rest/v1/plano_2027?on_conflict=path",{method:"POST",headers:Object.assign({"Prefer":"resolution=merge-duplicates,return=minimal"},SB_H),
+        const r=await fetch(SB_URL+"/rest/v1/plano_2027?on_conflict=path",{method:"POST",keepalive:true,headers:Object.assign({"Prefer":"resolution=merge-duplicates,return=minimal"},SB_H),
           body:JSON.stringify([{path,colecao:col,doc_id:id,data,updated_at:new Date().toISOString()}])});
         if(!r.ok){ const e=new Error("salvar"); e.code="HTTP "+r.status; throw e; }
         if(subs[col]){ subs[col].last=null; pull(col); }
