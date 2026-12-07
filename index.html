@@ -475,12 +475,8 @@
   .resg-table tr[data-nome],.resg-table tr[data-team]{cursor:pointer;}
   .resg-table tr[data-nome]:hover,.resg-table tr[data-team]:hover{background:var(--surface-2);}
   .resg-faltam{font-size:11.5px;color:var(--ink-500);}
+  .resg-aviso{font-size:12.5px;font-weight:700;color:var(--critical);}
   #overviewResgates,#teamResgates{margin-top:14px;margin-bottom:14px;}
-  #overviewResgGrandes{margin-bottom:14px;}
-  #overviewResgGrandes .pipeline-section{border:2px solid var(--critical);}
-  .resg-alerta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--critical);color:var(--critical);font-size:12px;font-weight:700;}
-  .resg-alerta[hidden]{display:none;}
-  .resg-table tr.resg-grande td.num{color:var(--critical);font-weight:700;}
 
   .prev-notes-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;flex-direction:column;gap:6px;}
   .prev-notes-card .pn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
@@ -658,7 +654,6 @@
   </section>
 
   <section id="overviewView">
-    <div id="overviewResgGrandes"></div>
     <div class="section-head">
       <h2>Equipes</h2>
       <span class="hint" id="overviewHint"></span>
@@ -778,7 +773,7 @@
       <div class="pipeline-head">
         <div>
           <h3>Resgates programados</h3>
-          <p class="desc">Pergunte ao assessor quais resgates ele tem programados para o mês e o que está sendo feito. <b>Resgate a partir de R$ 1 mi: avise o Leandro na hora.</b> Fica salvo e não reseta toda semana.</p>
+          <p class="desc">Pergunte ao assessor quais resgates ele tem programados para o mês e o que está sendo feito. Fica salvo e não reseta toda semana.</p>
         </div>
         <button type="button" class="btn primary" id="addResgateBtn">+ Resgate</button>
       </div>
@@ -2720,13 +2715,6 @@
   var RESG_STATUS = ["Programado","Em retenção","Revertido","Resgatado"];
   var RESG_MOTIVOS = ["Compra de imóvel ou bem","Despesas pessoais","Capital para empresa","Impostos","Outra instituição","Insatisfação","Outro"];
   var RESG_NENHUM = "Sem resgate";
-  var RESG_GRANDE = 1000000; // a partir daqui o líder precisa avisar o Leandro
-  function resgGrande(r){ return r.status !== RESG_NENHUM && (Number(r.valor) || 0) >= RESG_GRANDE; }
-  function resgAvisoTexto(equipe, nome, r){
-    return ["Resgate a partir de R$ 1 mi", "Equipe: "+equipe, "Assessor: "+nome, "Cliente: "+(r.cliente||"não informado"),
-      "Valor: R$ "+formatValorDigits(String(r.valor)), "Data prevista: "+(r.data ? r.data.split("-").reverse().join("/") : "sem data"),
-      "Motivo: "+(r.motivo||"não informado"), "Situação: "+(r.status||""), "Retenção: "+(r.acao||"ainda sem ação definida")].join("\n");
-  }
   var MESES_CURTOS = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
   function getResgates(equipe, nome){ return (store.resgates && store.resgates[scheduleKey(equipe,nome)]) || []; }
   function setResgates(equipe, nome, list){
@@ -2826,7 +2814,6 @@
           '<label>Motivo<select data-resg-field="motivo"><option value="">Selecione</option>'+opts(RESG_MOTIVOS, r.motivo)+'</select></label>'+
           '<label>Situação<select data-resg-field="status">'+opts(RESG_STATUS, r.status)+'</select></label>'+
         '</div>'+
-        '<div class="resg-alerta"'+(resgGrande(r) && resgAberto(r) ? '' : ' hidden')+'><span>A partir de R$ 1 mi: avise o Leandro agora.</span><button type="button" class="btn resg-copiar">Copiar aviso</button></div>'+
         '<textarea class="resg-acao" data-resg-field="acao" placeholder="O que está sendo feito para reter? (próximo passo, quem e até quando)">'+esc(r.acao||"")+'</textarea>'+
       '</div>';
     }).join("");
@@ -2849,16 +2836,8 @@
           setResgates(currentTeam, currentAdvisor, l);
           flashSave();
           scheduleResgateSync();
-          card.querySelector(".resg-alerta").hidden = !(resgGrande(item) && resgAberto(item));
           if(campo === "status") renderResgates(); else renderResgateResumo();
         });
-      });
-      card.querySelector(".resg-copiar").addEventListener("click", function(){
-        var item = getResgates(currentTeam, currentAdvisor).filter(function(r){ return r.id === id; })[0];
-        if(!item) return;
-        var texto = resgAvisoTexto(currentTeam, currentAdvisor, item);
-        copyText(texto).then(function(){ showToast("Aviso copiado. Cole na conversa com o Leandro."); })
-          .catch(function(){ showTextModal("Aviso de resgate", "Copie o texto e envie ao Leandro.", texto); });
       });
       card.querySelector(".del-btn").addEventListener("click", function(){
         if(!confirm("Remover este resgate? Se ele aconteceu ou foi revertido, prefira mudar a Situação para manter o histórico.")) return;
@@ -2883,10 +2862,11 @@
     box.innerHTML = '<div class="pipeline-section">'+
       '<div class="pipeline-head"><div><h3>Resgates programados da equipe · '+resgMesLabel(m)+'</h3>'+
       '<p class="desc">'+(nomes.length-faltam.length)+' de '+nomes.length+' assessores mapeados. Clique na linha para abrir o assessor.</p></div></div>'+
+      '<p class="resg-aviso">O líder precisa avisar os resgates acima de R$ 1 mi.</p>'+
       '<div class="resg-resumo">'+resgStatsHtml(resgTotais(todos, m), m)+'</div>'+
       (linhas.length ? '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th>Cliente</th><th class="num">Valor</th><th>Data</th><th>Motivo</th><th>Situação</th></tr>'+
         linhas.map(function(x){
-          return '<tr data-nome="'+esc(x.nome)+'"'+(resgGrande(x.r) ? ' class="resg-grande"' : '')+'><td>'+esc(x.nome)+'</td><td>'+esc(x.r.cliente||"—")+'</td><td class="num">'+resgDinheiro(Number(x.r.valor)||0)+'</td><td>'+resgDataCurta(x.r.data)+'</td><td>'+esc(x.r.motivo||"—")+'</td><td>'+esc(x.r.status||"")+'</td></tr>';
+          return '<tr data-nome="'+esc(x.nome)+'"><td>'+esc(x.nome)+'</td><td>'+esc(x.r.cliente||"—")+'</td><td class="num">'+resgDinheiro(Number(x.r.valor)||0)+'</td><td>'+resgDataCurta(x.r.data)+'</td><td>'+esc(x.r.motivo||"—")+'</td><td>'+esc(x.r.status||"")+'</td></tr>';
         }).join("")+'</table></div>' : '')+
       (faltam.length ? '<p class="resg-faltam"><b>Falta perguntar:</b> '+faltam.map(esc).join(", ")+'</p>' : '')+
     '</div>';
@@ -2895,26 +2875,7 @@
     });
   }
 
-  function renderResgGrandes(){
-    var box = $("overviewResgGrandes"), m = resgMes(), linhas = [];
-    ADVISORS.forEach(function(a){
-      getResgates(a.equipe, a.nome).forEach(function(r){ if(resgGrande(r) && resgVisivel(r, m)) linhas.push({ equipe:a.equipe, nome:a.nome, r:r }); });
-    });
-    if(!linhas.length){ box.innerHTML = ""; return; }
-    linhas.sort(function(a,b){ return (resgAberto(b.r)-resgAberto(a.r)) || ((Number(b.r.valor)||0) - (Number(a.r.valor)||0)); });
-    box.innerHTML = '<div class="pipeline-section"><div class="pipeline-head"><div><h3>Resgates a partir de R$ 1 mi</h3>'+
-      '<p class="desc">Em aberto primeiro. Clique na linha para abrir o assessor.</p></div></div>'+
-      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Equipe</th><th>Assessor</th><th>Cliente</th><th class="num">Valor</th><th>Data</th><th>Situação</th></tr>'+
-      linhas.map(function(x, i){
-        return '<tr class="resg-grande" data-nome="'+esc(x.nome)+'" data-i="'+i+'"><td>'+esc(x.equipe)+'</td><td>'+esc(x.nome)+'</td><td>'+esc(x.r.cliente||"—")+'</td><td class="num">'+resgDinheiro(Number(x.r.valor)||0)+'</td><td>'+resgDataCurta(x.r.data)+'</td><td>'+esc(x.r.status||"")+'</td></tr>';
-      }).join("")+'</table></div></div>';
-    Array.prototype.forEach.call(box.querySelectorAll("tr[data-i]"), function(tr_){
-      tr_.addEventListener("click", function(){ var x = linhas[Number(tr_.getAttribute("data-i"))]; showAdvisor(x.equipe, x.nome); });
-    });
-  }
-
   function renderOverviewResgates(){
-    renderResgGrandes();
     var box = $("overviewResgates"), m = resgMes();
     var geral = [], mapeados = 0, total = 0;
     var linhas = TEAMS.map(function(t){
