@@ -2611,7 +2611,7 @@
 
   var STAGE_DONE = "Concluído";
   var STAGE_OPTIONS = ["Prospecção","Reunião de consultoria agendada","Reunião de consultoria realizada","Proposta enviada","Em negociação","Fechamento",STAGE_DONE];
-  var TYPE_OPTIONS = ["Captação","Seguro","Consórcio","Outro"];
+  var TYPE_OPTIONS = ["Captação","Captação por consultoria","Seguro","Consórcio","Outro"];
   function getPipeline(equipe, nome){
     return (store.pipeline && store.pipeline[scheduleKey(equipe,nome)]) || [];
   }
