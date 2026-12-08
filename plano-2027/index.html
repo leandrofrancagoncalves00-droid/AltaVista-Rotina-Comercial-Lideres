@@ -213,10 +213,11 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
       <div class="who"><h2 id="aName"></h2><span class="chip" id="aStatus">Novo</span></div>
       <div class="grid">
         <div class="card full"><header><span class="step">Passo 1</span><h2>Quem é e onde está hoje</h2></header><div id="aP1"></div></div>
-        <div class="card full"><header><span class="step">Passo 2</span><h2>Competências: hoje e meta de dez/2027</h2></header><div id="aP2"></div></div>
-        <div class="card full"><header><span class="step">Passo 3</span><h2>Objetivos de desenvolvimento</h2></header><div id="aP3"></div></div>
-        <div class="card full"><header><span class="step">Passo 4</span><h2>Carreira: qual o próximo passo</h2></header><div id="aP4"></div></div>
-        <div class="card full"><header><span class="step">Passo 5</span><h2>Acompanhamento ao longo de 2027</h2></header><div id="aP5"></div></div>
+        <div class="card full"><header><span class="step">Passo 2</span><h2>Conversa: perguntas para o assistente e para o líder</h2></header><div id="aPQ"></div></div>
+        <div class="card full"><header><span class="step">Passo 3</span><h2>Competências: hoje e meta de dez/2027</h2></header><div id="aP2"></div></div>
+        <div class="card full"><header><span class="step">Passo 4</span><h2>Objetivos de desenvolvimento</h2></header><div id="aP3"></div></div>
+        <div class="card full"><header><span class="step">Passo 5</span><h2>Carreira: qual o próximo passo</h2></header><div id="aP4"></div></div>
+        <div class="card full"><header><span class="step">Passo 6</span><h2>Acompanhamento ao longo de 2027</h2></header><div id="aP5"></div></div>
       </div>
     </div>
   </section>
@@ -318,7 +319,7 @@ function render(){
     ["Captação líquida que precisa por mês",brl(r.capMes),"Sua média em 2026: "+brl(r.nnm)+"/mês"+(r.ritmo==null?" · 2026 sem captação positiva":" · "+rit)]
   ].map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v num">${t[1]}</div><div class="d">${t[2]}</div></div>`).join("");
   $("p1").innerHTML=
-    row("NET atual","Louro, foto de "+(a.foto||"outubro/2026")+(a.foto?" (sem carteira em outubro)":""),inp("net","brl"))+
+    row("NET atual","Louro, posição de "+(BASE.foto||"30/11/2026"),inp("net","brl"))+
     row("Clientes","Louro, foto de "+(a.foto||"outubro/2026"),inp("cli","int"))+
     row("% da base com planejamento financeiro (FP)",(a.fpN||0)+" FPs criados por você na planilha de FP de "+((BASE&&BASE.refFp)?new Date(BASE.refFp+"T12:00:00").toLocaleDateString("pt-BR"):"out/2026")+" ÷ clientes",inp("fpPct","pct"))+
     row("Modelo de Servir atual",a.msv?"Índice médio dos seus clientes em outubro/2026 (Louro)":"Sem índice no Louro em outubro",inp("msv","pct"))+
@@ -330,7 +331,7 @@ function render(){
     row("Ticket potencial por cliente","",brl(r.tkp))+
     row("Churn esperado (% do NET por mês)","Referência: KPI de churn PF de 1%",inp("churn","pct"))+
     row("Churn no período","",brl(r.chp))+
-    row("ROA atual (% a.a.)",a.roa>0?"Receita jul–out/2026 anualizada ÷ custódia média":"Ainda sem receita: usa o ROA mediano do escritório",inp("roa","pct"))+
+    row("ROA atual (% a.a.)",a.roa>0?"Receita ago–nov/2026 anualizada ÷ custódia média":"Ainda sem receita: usa o ROA mediano do escritório",inp("roa","pct"))+
     row("Receita mensal atual do escritório","NET × ROA ÷ 12, antes do seu payout",brl(r.recAtual))+
     row("Seu payout (%)","Parte da receita que fica com você, já descontados os impostos. Sugestão: 40%, ajuste para o seu",inp("payout","pct"))+
     row("Sua remuneração mensal hoje","Receita do escritório × payout",brl(r.remAtual),"hi");
@@ -345,7 +346,7 @@ function render(){
     row("% da captação vinda da base","O resto vem de clientes novos",inp("pctBase","pct"))+
     row("Captação da base (Farmer)","",brl(r.capBase))+
     row("Captação de clientes novos (Hunter)","",brl(r.capNovo))+
-    row("Captação líquida média por mês em 2026","Jan–out, NNM como no BI",brl(r.nnm))+
+    row("Captação líquida média por mês em 2026","Jan–nov, NNM como no BI",brl(r.nnm))+
     row("Ritmo pedido vs 2026","",r.ritmo==null?'<span class="flag mid">2026 sem captação positiva</span>':`<span class="flag ${r.ritmo>2?"no":r.ritmo>1.3?"mid":"ok"}">${r.ritmo.toLocaleString("pt-BR",{maximumFractionDigits:1})}x</span>`)+
     `<div class="row sec"><div class="l"><b>Objetivos Alta Vista</b></div><div></div></div>`+
     row("Planejamento financeiro hoje","Clientes com FP (do passo 1)",pct(x.fpPct)+" · "+int(x.fpPct*x.cli)+" FPs")+
@@ -569,7 +570,7 @@ function renderLider(){
     tr("PL da equipe","Soma do NET dos assessores; define o porte",mi(H.pl),mi(P.pl),lin("pl","brl",P.pl),"R$ 1 bi")+
     tr("Receita mensal do escritório","PL × ROA ÷ 12",brl(H.rec),brl(P.rec),"<b>"+brl(M.pl*M.roa/12)+"</b>","")+
     tr("ROA da equipe (% a.a.)","Receita ÷ PL",roaF(H.roa),roaF(P.roa),lin("roa","pct",P.roa),"0,50% · 0,60% · 0,70%")+
-    tr("Captação líquida por mês, por assessor","Hoje: média jan–out/2026 (NNM do BI)",capF(H.cap),capF(P.cap),lin("cap","brl",P.cap),"R$ 800 mil · 1,2 mi · 1,6 mi")+
+    tr("Captação líquida por mês, por assessor","Hoje: média jan–nov/2026 (NNM do BI)",capF(H.cap),capF(P.cap),lin("cap","brl",P.cap),"R$ 800 mil · 1,2 mi · 1,6 mi")+
     tr("Assessores com ROA ≥ 0,55%","Dispersão de ROA",dF(H.dispR)+" · "+Math.round(H.dispR*A.n),dF(P.dispR)+" · "+Math.round(P.dispR*A.n),lin("dispR","pct",P.dispR),"45%")+
     tr("Assessores captando ≥ R$ 800 mil/mês","Dispersão de captação",dF(H.dispC)+" · "+Math.round(H.dispC*A.n),dF(P.dispC)+" · "+Math.round(P.dispC*A.n),lin("dispC","pct",P.dispC),"45%")+
     tr("Modelo de Servir da equipe (pontos)","Média dos índices dos assessores",msvF(H.msv),msvF(P.msv),lin("msv","pts",P.msv),"60 · 70 · 80")+
@@ -659,7 +660,7 @@ function renderLider(){
   $("lAcao").innerHTML=`
     <p class="pdi-intro">Três entregas para 2027: resultado do time, desenvolvimento dos assessores e formação de pessoas para mais responsabilidade. Para cada uma, registre o ponto de partida, a competência que você vai desenvolver, o comportamento que vai mudar e como isso será avaliado. Ciclo de 90 dias; depois registre na Mindsight.</p>
     <div class="pdi-h">1. Diagnóstico inicial</div>
-    <p class="pdi-intro">${hasD?`2026 mês a mês (${mesN(MN[0])} a ${mesN(MN[LM])}, meses fechados), do Louro: captação líquida (NNM, sem transferências), receita oficial antes do payout, clientes habilitados e receita de Fee Fixo. NET, ROA, Modelo de Servir e Saúde vêm da base do plano (outubro).`:"Base do plano (Louro, outubro/2026)."} "Sustenta" = capta ≥ R$ 800 mil/mês${hasD?" na média de 2026":""} com ROA ≥ 0,55%; "Acompanhar" = captação negativa ou ROA abaixo de 0,40%.</p>
+    <p class="pdi-intro">${hasD?`2026 mês a mês (${mesN(MN[0])} a ${mesN(MN[LM])}, meses fechados), do Louro: captação líquida (NNM, sem transferências), receita oficial antes do payout, clientes habilitados e receita de Fee Fixo. NET (30/11) e ROA (ago–nov) vêm da base do plano; Modelo de Servir e Saúde, de outubro.`:"Base do plano (Louro, NET de 30/11/2026)."} "Sustenta" = capta ≥ R$ 800 mil/mês${hasD?" na média de 2026":""} com ROA ≥ 0,55%; "Acompanhar" = captação negativa ou ROA abaixo de 0,40%.</p>
     ${diagTbl}
     <div class="lfield" style="margin-top:12px"><label for="lt_diag">Sua leitura do diagnóstico<small>Quem sustenta o resultado? Quem precisa de acompanhamento? O que explica os meses negativos?</small></label>${ta("diag","Ex.: o resultado depende de 3 assessores; 5 vêm de captação negativa desde agosto e o Fee Fixo está parado")}</div>
     <div class="pdi-h">2 a 4. Entregas: competência, comportamento e indicadores</div>
@@ -744,27 +745,41 @@ const A_ALLK=[...A_COMP.comum,...A_COMP["Daily Banker"],...A_COMP["Middle Office
 const A_NEXT=["Seguir na função atual, com mais autonomia","Middle Office → Daily Banker","Daily Banker sênior (referência do time)","Liderança de assistentes","Assessor de investimentos"];
 const A_ST=["","No caminho","Atenção","Atrasado","Concluído"];
 const A_Q=[["mar","Março"],["jun","Junho"],["set","Setembro"],["dez","Dezembro (fechamento)"]];
+// perguntas da conversa de PDI: [chave, pergunta, dica, só para a função]
+const A_PERG=[["1. Momento atual", "responde o assistente", [["pq_desc", "Como você descreveria o seu trabalho hoje para alguém de fora?"], ["pq_energia", "Que parte da rotina te dá mais energia? E qual mais te desgasta?"], ["pq_prep", "De 0 a 10, quanto você se sente preparado para o que te pedem hoje? O que falta para chegar a 10?"], ["pq_talento", "Tem algo que você faz muito bem e que o time ainda não aproveita?"]]], ["2. Relação com os assessores", "assistente e líder", [["pq_flui", "Com quais assessores o trabalho flui melhor, e por quê?"], ["pq_ruido", "Onde mais acontece retrabalho ou ruído com os assessores?"], ["pq_autonomia", "Você tem autonomia para resolver sem esperar o assessor? Em que tipo de demanda falta autonomia?"], ["pq_feedbackAss", "O que os assessores elogiam nesse assistente? E do que eles reclamam?", "Responde o líder"]]], ["3. Execução e qualidade", "assistente e líder", [["pq_chamados", "Quais tipos de chamado você mais atende no HubSpot? Em quais você é mais lento?"], ["pq_erro", "Qual foi o erro mais relevante dos últimos 6 meses, e o que mudou depois dele?"], ["pq_padrao", "Que tarefa repetitiva poderia ser padronizada ou automatizada?"], ["pq_antecipa", "Em quais situações você antecipa o assessor (vencimentos, ofertas, TED) em vez de esperar o pedido?", "Daily Banker", "Daily Banker"], ["pq_trava", "Qual processo com a XP, a Avenue ou a XP Internacional mais trava? O que você sugere para resolver?", "Middle Office", "Middle Office"]]], ["4. Proatividade e cliente", "responde o assistente", [["pq_sugeriu", "Você já sugeriu ao assessor alguma ação com um cliente antes de ele pedir? Conte um exemplo."], ["pq_regua", "Na nova régua de relacionamento, que revisões de cliente você se sente pronto para agendar sozinho?"], ["pq_saber", "O que você precisaria saber dos clientes para ajudar mais o assessor?"]]], ["5. Desenvolvimento e carreira", "responde o assistente", [["pq_2anos", "Onde você quer estar daqui a 2 anos?", "Daily Banker sênior, Middle Office especialista, migrar para assessor, outra área"], ["pq_habil", "Qual habilidade você quer desenvolver em 2027?", "Ex.: conhecimento de produtos, comunicação com o cliente, organização e priorização, sistemas (Hub, HubSpot), certificação (CPA-20, CEA)"], ["pq_cert", "Que certificação você pretende tirar em 2027, e até quando?"], ["pq_mentor", "Quem no escritório você gostaria de ter como referência ou mentor?"]]], ["6. Apoio do líder", "assistente e líder", [["pq_lider", "O que o seu líder pode fazer de diferente para você render mais?"], ["pq_freq", "Com que frequência você quer conversar sobre o seu desenvolvimento?"], ["pq_entrega", "Qual é a principal entrega que você espera desse assistente em 2027? Como vai saber que ele chegou lá?", "Responde o líder"]]], ["7. Pessoal", "responde o assistente", [["pq_pessoal", "Que objetivo pessoal você quer realizar em 2027?"], ["pq_comemora", "Como vai comemorar se cumprir o seu PDI?"]]]];
 let ASSIST={}, acur=null, ainputs=null, adirty=false, aPending=0;
+// time de assistentes (lista do Leandro, 08/12/2026). Quem ainda não tem código XP entra com id "novo-<nome>".
+const A_TIME=[{id:"A20795",n:"Janaina Cantelli",c:"Daily Banker Pleno",lv:4,e:"2019-01-23",f:"Daily Banker"},{id:"A22787",n:"Matheus Antunes",c:"Middle Office Sênior",lv:6,e:"2021-09-20",f:"Middle Office"},{id:"A61863",n:"Leticia Nery",c:"Daily Banker Sênior",lv:5,e:"2021-12-02",f:"Daily Banker"},{id:"A29102",n:"Eduardo Nunes",c:"Daily Banker Pleno",lv:4,e:"2021-12-02",f:"Daily Banker"},{id:"A27825",n:"Miriam Takara",c:"Daily Banker Júnior",lv:3,e:"2022-11-01",f:"Daily Banker"},{id:"A40124",n:"Gabrielle Couto",c:"Daily Banker Pleno",lv:4,e:"2023-07-03",f:"Daily Banker"},{id:"A43332",n:"Laura Vieira",c:"Daily Banker Júnior",lv:3,e:"2023-10-17",f:"Daily Banker"},{id:"A39365",n:"Nayara Oliveira",c:"Daily Banker Júnior",lv:3,e:"2024-11-01",f:"Daily Banker"},{id:"A58630",n:"Amanda Testini",c:"Middle Office Júnior",lv:1,e:"2025-03-01",f:"Middle Office"},{id:"A57226",n:"Eduardo Tiede",c:"Daily Banker Júnior",lv:3,e:"2025-07-01",f:"Daily Banker"},{id:"A58360",n:"Leonardo Matte",c:"Daily Banker Júnior",lv:3,e:"2025-10-01",f:"Daily Banker"},{id:"A99892",n:"Nicolas Santos",c:"Middle Office Júnior",lv:1,e:"2026-01-02",f:"Middle Office"},{id:"A1874",n:"Vinicius Giomo",c:"Middle Office Júnior",lv:1,e:"2026-03-02",f:"Middle Office"},{id:"A3367",n:"Daniel Augusto",c:"Middle Office Júnior",lv:1,e:"2026-05-04",f:"Middle Office"},{id:"novo-david-saraty",n:"David Saraty",c:"Middle Office Júnior",lv:1,e:"2026-12-01",f:"Middle Office"},{id:"novo-richard-alves",n:"Richard Alves",c:"Middle Office Júnior",lv:1,e:"2026-12-01",f:"Middle Office"},{id:"novo-ana-luiza-pereira",n:"Ana Luiza Pereira",c:"Middle Office Júnior",lv:1,e:"2026-12-01",f:"Middle Office"}];
+const A_BYID=Object.fromEntries(A_TIME.map(r=>[r.id,r]));
+const dBR=iso=>{const [y,m,d]=iso.split("-");return d+"/"+m+"/"+y};
+function tCasa(iso){const a=new Date(iso+"T12:00:00"), n=new Date(); let m=(n.getFullYear()-a.getFullYear())*12+n.getMonth()-a.getMonth(); if(n.getDate()<a.getDate())m--; if(m<1)return "menos de 1 mês"; const y=Math.floor(m/12), r=m%12; return [y?y+(y>1?" anos":" ano"):"", r?r+(r>1?" meses":" mês"):""].filter(Boolean).join(" e ")}
+
 function aComps(f){return A_COMP.comum.concat(A_COMP[f]||[])}
 function adefaults(){
-  const d={nome:"",funcao:"",atende:"",desde:"",fortes:"",desenv:"",next:"",nextQuando:"",nextFalta:"",cert:"",apoio:""};
+  const d={nome:"",funcao:"",atende:"",desde:"",cargo:"",fortes:"",desenv:"",next:"",nextQuando:"",nextFalta:"",cert:"",apoio:""};
   A_ALLK.forEach(k=>{d["h_"+k]=0;d["m_"+k]=0});
   [1,2,3].forEach(i=>["comp","obj","acao","ind","prazo"].forEach(f=>d["o"+i+"_"+f]=""));
   A_Q.forEach(([q])=>{d["q_"+q]="";d["qn_"+q]=""});
+  A_PERG.forEach(([,,its])=>its.forEach(i=>{d[i[0]]=""}));
   return d;
 }
-function loadA(id){const d=adefaults(), s=ASSIST[id]; if(s&&s.inputs) for(const k in d) if(s.inputs[k]!==undefined) d[k]=s.inputs[k]; return d}
+function loadA(id){const d=adefaults(), s=ASSIST[id], r=A_BYID[id]; if(r){d.nome=r.n; d.funcao=r.f; d.cargo="Nível "+r.lv+" · "+r.c; d.desde=dBR(r.e);} if(s&&s.inputs) for(const k in d) if(s.inputs[k]!==undefined&&!(r&&k in {nome:1,cargo:1,desde:1}&&!s.inputs[k])) d[k]=s.inputs[k]; return d}
 const aT=(k,ph="",area=false)=>area?`<textarea class="txt" data-a="${k}" placeholder="${esc(ph)}">${esc(ainputs[k])}</textarea>`:`<input class="txt" data-a="${k}" value="${esc(ainputs[k])}" placeholder="${esc(ph)}">`;
 const aS=(k,opts,num=false)=>`<select class="txt" data-a="${k}"${num?' data-n="1"':""}>${opts.map(([v,l])=>`<option value="${esc(v)}"${String(ainputs[k])===String(v)?" selected":""}>${esc(l)}</option>`).join("")}</select>`;
 function aGap(x,k){const h=x["h_"+k],m=x["m_"+k]; return !m?'<span class="sub">Defina a meta</span>':h>=m?'<span class="flag ok">Na meta</span>':m-h>=2?'<span class="flag no">Faltam '+(m-h)+' níveis</span>':'<span class="flag mid">Falta 1 nível</span>'}
 function renderAList(){
-  const ids=Object.keys(ASSIST).sort((a,b)=>(ASSIST[a].nome||"").localeCompare(ASSIST[b].nome||"","pt"));
-  const nDB=ids.filter(id=>ASSIST[id].funcao==="Daily Banker").length, nMO=ids.filter(id=>ASSIST[id].funcao==="Middle Office").length;
-  $("aCount").textContent=ids.length?`${ids.length} PDIs salvos · ${nDB} Daily Banker · ${nMO} Middle Office`:"";
-  $("aList").innerHTML=ids.length?`<thead><tr><th>Assistente</th><th>Função</th><th>Próximo passo</th><th>Competências na meta</th><th>Atualizado</th></tr></thead><tbody>${ids.map(id=>{
-    const s=ASSIST[id], x=loadA(id), cs=aComps(x.funcao).filter(([k])=>x["m_"+k]), ok=cs.filter(([k])=>x["h_"+k]>=x["m_"+k]).length;
-    return `<tr data-aid="${esc(id)}" tabindex="0"${id===acur?' class="sel"':""}><td>${esc(x.nome||"Sem nome")}</td><td>${esc(x.funcao||"—")}</td><td style="white-space:normal">${esc(x.next||"—")}</td><td class="num">${cs.length?ok+" de "+cs.length:"—"}</td><td>${s.updatedAt?new Date(s.updatedAt).toLocaleDateString("pt-BR"):""}</td></tr>`}).join("")}</tbody>`
-    :`<tbody><tr><td class="sub" style="white-space:normal">Nenhum PDI salvo ainda. Clique em "Novo PDI" para começar.</td></tr></tbody>`;
+  const extra=Object.keys(ASSIST).filter(id=>!A_BYID[id]).sort((a,b)=>(ASSIST[a].nome||"").localeCompare(ASSIST[b].nome||"","pt")), ids=A_TIME.map(r=>r.id).concat(extra);
+  const nSal=ids.filter(id=>ASSIST[id]).length, fOf=id=>loadA(id).funcao, nDB=ids.filter(id=>fOf(id)==="Daily Banker").length, nMO=ids.filter(id=>fOf(id)==="Middle Office").length;
+  $("aCount").textContent=`${ids.length} assistentes · ${nDB} Daily Banker · ${nMO} Middle Office · ${nSal} PDIs salvos`;
+  $("aList").innerHTML=`<thead><tr><th>Assistente</th><th>Cargo</th><th>Tempo de casa</th><th>Próximo passo</th><th>Competências na meta</th><th>Status</th></tr></thead><tbody>${ids.map(id=>{
+    const s=ASSIST[id], r=A_BYID[id], x=loadA(id), cs=aComps(x.funcao).filter(([k])=>x["m_"+k]), ok=cs.filter(([k])=>x["h_"+k]>=x["m_"+k]).length;
+    return `<tr data-aid="${esc(id)}" tabindex="0"${id===acur?' class="sel"':""}><td>${esc(x.nome||"Sem nome")}</td><td>${esc(r?r.c:(x.funcao||"—"))}</td><td>${r?tCasa(r.e):"—"}</td><td style="white-space:normal">${esc(x.next||"—")}</td><td class="num">${cs.length?ok+" de "+cs.length:"—"}</td><td><span class="chip ${s?"saved":""}">${s?"✓ Salvo"+(s.updatedAt?" em "+new Date(s.updatedAt).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}):""):"Pendente"}</span></td></tr>`}).join("")}</tbody>`;
+
+
+
+
+
+
 }
 function renderA(){
   renderAList();
@@ -774,11 +789,13 @@ function renderA(){
   $("aName").textContent=x.nome||"Novo assistente";
   $("aP1").innerHTML=`<div class="fo">
     <div class="afield"><label>Nome</label>${aT("nome","Nome do assistente")}</div>
+    <div class="afield"><label>Cargo</label>${aT("cargo","Ex.: Nível 3 · Daily Banker Júnior")}</div>
     <div class="afield"><label>Função hoje<small>Quem chega começa no Middle Office</small></label>${aS("funcao",[["","Escolha"],["Daily Banker","Daily Banker"],["Middle Office","Middle Office"]])}</div>
     <div class="afield"><label>Assessores que atende<small>Ou o cluster: por tamanho de carteira, receita e award</small></label>${aT("atende","Ex.: Maximus, carteiras acima de R$ 30 mi")}</div>
-    <div class="afield"><label>Na função desde</label>${aT("desde","Ex.: mar/2025")}</div>
+    <div class="afield"><label>Na casa desde${A_BYID[acur]?"<small>"+tCasa(A_BYID[acur].e)+" de casa</small>":""}</label>${aT("desde","Ex.: 01/03/2025")}</div>
     <div class="afield"><label>Pontos fortes<small>O que faz bem e os assessores reconhecem</small></label>${aT("fortes","",true)}</div>
     <div class="afield"><label>O que precisa desenvolver<small>Comportamentos que o líder e os assessores observam no dia a dia</small></label>${aT("desenv","",true)}</div></div>`;
+  $("aPQ").innerHTML=`<p class="pdi-intro">Roteiro da conversa entre o líder e o assistente. Anote as respostas com as palavras dele: são a base para as competências e os objetivos dos próximos passos.</p>`+A_PERG.map(([t,q,its])=>`<div class="pdi-h" style="margin-top:16px">${t} <span class="sub" style="font-weight:400;text-transform:none;letter-spacing:0">· ${q}</span></div><div class="fo">${its.filter(i=>!i[3]||i[3]===x.funcao).map(([k,l,hn])=>`<div class="afield"><label>${esc(l)}${hn?`<small>${esc(hn)}</small>`:""}</label>${aT(k,"",true)}</div>`).join("")}</div>`).join("");
   $("aP2").innerHTML=x.funcao?`<div class="tbl-wrap"><table class="ltbl acomp"><thead><tr><th>Competência</th><th>Hoje</th><th>Meta dez/2027</th><th>Leitura</th></tr></thead><tbody>
     <tr class="asec"><td colspan="4">Comuns a todo o time</td></tr>${cs.map(([k,l],i)=>(i===A_COMP.comum.length?`<tr class="asec"><td colspan="4">Específicas de ${esc(x.funcao)}</td></tr>`:"")+`<tr><td>${esc(l)}</td><td>${aS("h_"+k,A_LVL,true)}</td><td>${aS("m_"+k,A_LVL,true)}</td><td>${aGap(x,k)}</td></tr>`).join("")}</tbody></table></div>
     <div class="note">1 Iniciante: precisa de ajuda na maior parte das vezes · 2 Em desenvolvimento: faz sozinho o que é rotina · 3 Autônomo: resolve sozinho, inclusive as exceções · 4 Referência: ensina o time e melhora o processo.</div>`
@@ -802,7 +819,7 @@ function renderA(){
 function renderAStatus(){
   if(!acur||!ainputs)return;
   const s=ASSIST[acur], st=$("aStatus"), info=$("aSaveInfo");
-  st.className="chip"+(adirty?" dirty":s?" saved":""); st.textContent=adirty?"Alterações não salvas":s?"PDI salvo":"Novo";
+  st.className="chip"+(adirty?" dirty":s?" saved":""); st.textContent=adirty?"Alterações não salvas":s?"PDI salvo":A_BYID[acur]?"Pendente":"Novo";
   info.textContent=adirty?"As alterações ficam só nesta tela até você salvar.":s&&s.updatedAt?"Salvo em "+new Date(s.updatedAt).toLocaleString("pt-BR")+".":"Preencha com o assistente e salve.";
   if(!canWrite)info.textContent="Você tem acesso só de leitura: não dá para salvar.";
   else if(adirty&&!String(ainputs.nome||"").trim())info.textContent="Preencha o nome para poder salvar.";
@@ -897,7 +914,7 @@ async function boot(){
   },e=>{clearTimeout(timer);$("loading").hidden=false;$("loading").textContent="Não foi possível ler os dados ("+(e&&e.code||"erro")+")."});
   db.collection("planos").onSnapshot(s=>{
     const prevWho={}; for(const k in PLANS)prevWho[k]=PLANS[k]._who;
-    PLANS={}; s.forEach(doc=>{PLANS[doc.id]=Object.assign(doc.data(),{_who:prevWho[doc.id]})});
+    PLANS={}; s.forEach(doc=>{PLANS[doc.id]=Object.assign({},doc.data(),{_who:prevWho[doc.id]})});
     if(!BASE)return;
     if(view==="equipe")renderTeam(); else if(view==="lider"){ if(!ldirty)renderLider(); } else if(cur&&!dirty){inputs=loadInputs(cur);render();} else renderStatus();
     resolveWho();
