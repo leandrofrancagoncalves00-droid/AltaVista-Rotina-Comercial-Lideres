@@ -306,6 +306,7 @@ function inp(key,kind,idx){
   const id="in_"+key+(idx==null?"":"_"+idx);
   return `<input class="in" id="${id}" data-k="${key}" data-i="${idx??""}" data-kind="${kind}" inputmode="decimal" value="${FMT[kind].show(v)}">`;
 }
+function inpV(key,kind,v){return `<input class="in" id="in_${key}" data-k="${key}" data-i="" data-kind="${kind}" inputmode="decimal" value="${FMT[kind].show(v)}">`}
 function row(label,hint,content,cls=""){return `<div class="row ${cls}"><div class="l">${label}${hint?`<small>${hint}</small>`:""}</div><div class="${content.startsWith("<input")?"":"out"}">${content}</div></div>`}
 
 function render(){
@@ -340,8 +341,8 @@ function render(){
     row("Quanto você quer ganhar por mês em dez/2027",a.roa>0?"No seu bolso, depois do payout. Sugestão: hoje + 25%":"No seu bolso, depois do payout. Sugestão para início de carteira: captar R$ 500 mil por mês",inp("remAlvo","brl"))+
     row("Receita do escritório necessária","Sua meta ÷ seu payout",brl(r.recAlvo),"hi")+
     row("ROA alvo (% a.a.)","Começa igual ao atual. <b style=\"color:var(--accent)\">Objetivo do escritório: 0,55%</b>",inp("roaAlvo","pct"))+
-    row("NET necessário em dez/2027","",brl(r.netAlvo),"hi")+
-    row("Captação líquida por mês","",brl(r.capMes),"hi")+
+    row("NET necessário em dez/2027","Calculado pela sua meta e pelo ROA alvo. Pode editar: a remuneração alvo acompanha",inpV("netAlvoX","brl",r.netAlvo),"hi")+
+    row("Captação líquida por mês","(NET necessário − NET atual) ÷ horizonte. Pode editar: NET e remuneração alvo acompanham",inpV("capMesX","brl",r.capMes),"hi")+
     row("Captação no período, repondo o churn","É o que os funis precisam trazer",brl(r.capPer))+
     row("% da captação vinda da base","O resto vem de clientes novos",inp("pctBase","pct"))+
     row("Captação da base (Farmer)","",brl(r.capBase))+
@@ -420,7 +421,10 @@ document.addEventListener("change",e=>{
   if(n==null){ if(k==="tkF"){inputs.tkF=null;} render(); return;}
   n=FMT[kind].read(n);
   if(k==="h"||k==="cli") n=Math.max(1,Math.round(n));
-  if(i==="")inputs[k]=n; else inputs[k][+i]=n;
+  if(k==="netAlvoX"||k==="capMesX"){ // NET necessário e captação/mês são calculados: editar um deles recalcula a remuneração alvo (meta = NET × ROA alvo ÷ 12 × payout)
+    const net=k==="netAlvoX"?n:inputs.net+n*inputs.h;
+    if(inputs.roaAlvo>0&&inputs.payout>0&&net>0) inputs.remAlvo=net*inputs.roaAlvo/12*inputs.payout;
+  } else if(i==="")inputs[k]=n; else inputs[k][+i]=n;
   dirty=true;
   setTimeout(()=>{ // espera o foco ir para o próximo campo, recalcula e devolve o foco
     const a=document.activeElement, fid=a&&a.classList&&(a.classList.contains("in")||a.classList.contains("txt"))?a.id:null, sel=fid?[a.selectionStart,a.selectionEnd]:null;
