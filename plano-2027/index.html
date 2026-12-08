@@ -227,6 +227,7 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
   <div class="in-wrap">
     <span class="sub" id="saveInfo">As alterações ficam só nesta tela até você salvar.</span>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="btnPdf">Baixar PDF</button>
       <button class="btn" id="btnReset">Voltar às sugestões</button>
       <button class="btn primary" id="btnSave">Salvar agora</button>
     </div>
@@ -431,6 +432,70 @@ document.addEventListener("change",e=>{
     render(); if(fid){const f=$(fid); if(f){f.focus(); try{f.setSelectionRange(0,f.value.length)}catch(_){}}}
   },0);
 });
+
+/* ---------- PDF do plano do assessor (para enviar a ele o que foi preenchido) */
+let jsPdfP=null;
+function loadJsPdf(){ return jsPdfP||(jsPdfP=new Promise((ok,ko)=>{const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload=()=>window.jspdf?ok(window.jspdf.jsPDF):ko(new Error("lib")); s.onerror=()=>{jsPdfP=null;ko(new Error("lib"))}; document.head.appendChild(s);})); }
+const pdfTxt=s=>String(s??"").replace(/\u2212/g,"-").replace(/→/g,"->").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/×/g,"x").replace(/÷/g,"/").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u2026/g,"...").replace(/\s+/g," ").trim();
+function pdfRows(el){
+  return [...el.querySelectorAll(".row")].map(r=>{
+    const l=r.querySelector(".l"), lab=l?[...l.childNodes].filter(n=>n.nodeName!=="SMALL").map(n=>n.textContent).join(""):"";
+    const c=r.children[1]; let val="";
+    if(c){ const i=c.querySelector("input,select");
+      if(i){ val=i.tagName==="SELECT"?(i.options[i.selectedIndex]||{}).text||"":i.value; const k=i.dataset.kind; if(val&&k==="pct")val+="%"; else if(val&&k==="brl")val="R$ "+val; }
+      else val=c.textContent; }
+    return {lab:pdfTxt(lab),val:pdfTxt(val),sec:r.classList.contains("sec"),hi:r.classList.contains("hi")};
+  }).filter(r=>r.lab);
+}
+async function gerarPdf(){
+  if(!cur||!inputs)return; const btn=$("btnPdf"), info=$("saveInfo"), old=btn.textContent; btn.disabled=true; btn.textContent="Gerando PDF…";
+  try{
+    const J=await loadJsPdf(), a=ADV[cur], x=inputs;
+    const d=new J({unit:"pt",format:"a4"}), W=d.internal.pageSize.getWidth(), H=d.internal.pageSize.getHeight(), M=40, CW=W-2*M;
+    const ACC=[0,92,122], INK=[28,34,40], MUT=[105,112,120], LINE=[222,226,230], HI=[236,245,248];
+    let y=0;
+    const foot=()=>{ d.setFont("helvetica","normal"); d.setFontSize(8); d.setTextColor(...MUT); d.text(pdfTxt("Plano Comercial 2027 · "+a.n),M,H-22); d.text("Página "+d.getNumberOfPages(),W-M,H-22,{align:"right"}); };
+    const need=h=>{ if(y+h>H-44){ foot(); d.addPage(); y=M; } };
+    // cabeçalho
+    d.setFillColor(...ACC); d.rect(0,0,W,92,"F"); d.setTextColor(255,255,255);
+    d.setFont("helvetica","normal"); d.setFontSize(10); d.text("Plano Comercial 2027",M,30);
+    d.setFont("helvetica","bold"); d.setFontSize(20); d.text(pdfTxt(a.n),M,56);
+    d.setFont("helvetica","normal"); d.setFontSize(10); d.text(pdfTxt(a.e+" · gerado em "+new Date().toLocaleDateString("pt-BR")+(PLANS[cur]&&!dirty?"":" · versão ainda não salva")),M,76);
+    y=112;
+    // destaques
+    const tiles=[...document.querySelectorAll("#tiles .tile")].map(t=>[t.querySelector(".k"),t.querySelector(".v"),t.querySelector(".d")].map(e=>pdfTxt(e&&e.textContent)));
+    const tw=(CW-2*10)/3; let th=0;
+    tiles.forEach(t=>{ d.setFontSize(7.5); const k=d.splitTextToSize(t[0].toUpperCase(),tw-20).length; d.setFontSize(8); th=Math.max(th,40+(k-1)*9+d.splitTextToSize(t[2],tw-20).length*10+10); });
+    tiles.forEach((t,i)=>{ const tx=M+i*(tw+10); d.setDrawColor(...LINE); d.setFillColor(...HI); d.roundedRect(tx,y,tw,th,4,4,"FD");
+      d.setFont("helvetica","bold"); d.setFontSize(7.5); d.setTextColor(...MUT); const K=d.splitTextToSize(t[0].toUpperCase(),tw-20), o=(K.length-1)*9; d.text(K,tx+10,y+16);
+      d.setFontSize(15); d.setTextColor(...ACC); d.text(t[1],tx+10,y+36+o);
+      d.setFont("helvetica","normal"); d.setFontSize(8); d.setTextColor(...MUT); d.text(d.splitTextToSize(t[2],tw-20),tx+10,y+50+o); });
+    y+=th+22;
+    // seções
+    const secao=t=>{ need(40); d.setFont("helvetica","bold"); d.setFontSize(12); d.setTextColor(...ACC); d.text(pdfTxt(t),M,y); y+=8; d.setDrawColor(...ACC); d.setLineWidth(1); d.line(M,y,M+CW,y); y+=14; };
+    const linhas=rows=>rows.forEach(r=>{
+      if(r.sec){ need(26); y+=4; d.setFont("helvetica","bold"); d.setFontSize(9.5); d.setTextColor(...INK); d.text(r.lab,M,y); y+=12; return; }
+      d.setFontSize(9.5); const L=d.splitTextToSize(r.lab,CW*0.58), V=d.splitTextToSize(r.val||"-",CW*0.38), h=Math.max(L.length,V.length)*12+6;
+      need(h); d.setFontSize(9.5); if(r.hi){ d.setFillColor(...HI); d.rect(M,y-10,CW,h,"F"); }
+      d.setFont("helvetica","normal"); d.setTextColor(...INK); d.text(L,M+4,y);
+      d.setFont("helvetica",r.hi?"bold":"normal"); d.text(V,M+CW-4,y,{align:"right"});
+      y+=h; d.setDrawColor(...LINE); d.setLineWidth(.5); d.line(M,y-9,M+CW,y-9); });
+    document.querySelectorAll("#viewPlano .card").forEach(card=>{
+      const t=card.querySelector("header h2"); if(!t)return;
+      if(card.querySelector("#p4")){
+        secao("Comemoração: "+t.textContent);
+        linhas([{lab:"O que vai ser",val:x.comTipo||"-"},{lab:"Descrição",val:pdfTxt(x.comDesc)||"-"},{lab:"Quando",val:pdfTxt(x.comQuando)||"-"}]);
+      } else { secao(t.textContent); linhas(pdfRows(card)); }
+      y+=10; });
+    foot();
+    const nome="Plano 2027 - "+a.n.replace(/[\/:*?"<>|]/g,"")+".pdf", blob=d.output("blob");
+    let dl=null;
+    if(dl){ try{ await dl.save({filename:nome,data:blob}); info.textContent="PDF gerado: "+nome; }catch(e){ info.textContent=e&&e.code==="declined"?"Download cancelado.":"Não foi possível baixar o PDF ("+(e&&e.code||"erro")+")."; } }
+    else { const u=URL.createObjectURL(blob), l=document.createElement("a"); l.href=u; l.download=nome; document.body.appendChild(l); l.click(); l.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); info.textContent="PDF gerado: "+nome; }
+  }catch(e){ info.textContent="Não foi possível gerar o PDF ("+(e&&e.message||"erro")+"). Confira a conexão e tente de novo."; }
+  btn.disabled=false; btn.textContent=old;
+}
+$("btnPdf").addEventListener("click",gerarPdf);
 
 /* ---------- seleção */
 function teams(){return [...new Set(Object.values(ADV).map(a=>a.e))].sort((a,b)=>a.localeCompare(b,"pt-BR"))}
