@@ -520,7 +520,7 @@ function loadInputs(id){
   if(p&&p.inputs){const s=p.inputs; for(const k in d){ if(s[k]!==undefined){ if(Array.isArray(d[k])){ if(Array.isArray(s[k])&&s[k].length===d[k].length) d[k]=s[k].slice(); } else d[k]=s[k]; } } }
   return d;
 }
-const SO_ASSESSOR=true, LIB=["Sparta - SP", "Mesa proprietária"]; function libT(t){return !SO_ASSESSOR||LIB.includes(t)}
+const SO_ASSESSOR=true, LIB=["Sparta - SP", "Mesa proprietária", "Dendê Equity - SSA"]; function libT(t){return !SO_ASSESSOR||LIB.includes(t)}
 function setView(v){
   if(SO_ASSESSOR){ const t=$("selEq").value||(cur&&ADV[cur]?ADV[cur].e:""), ok=libT(t); $("tabEquipe").parentElement.classList.toggle("lib",ok);
     if(v==="assist"||(v!=="plano"&&!ok)){ if(!cur||ADV[cur].e!==t){const f=advsOf(t||teams()[0])[0]; if(f)openAdv(f[0]); return} v="plano"; } }
