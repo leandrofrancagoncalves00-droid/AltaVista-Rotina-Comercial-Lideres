@@ -141,7 +141,8 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
 .team tr.sel td{background:var(--accent-soft)}
 #viewAssist .card>header .btn{margin-left:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-#tabEquipe,#tabLider,#tabAssist{display:none}
+#tabAssist{display:none}
+.tabs:not(.lib) #tabEquipe,.tabs:not(.lib) #tabLider{display:none}
 </style>
 
 <div class="wrap">
@@ -519,9 +520,10 @@ function loadInputs(id){
   if(p&&p.inputs){const s=p.inputs; for(const k in d){ if(s[k]!==undefined){ if(Array.isArray(d[k])){ if(Array.isArray(s[k])&&s[k].length===d[k].length) d[k]=s[k].slice(); } else d[k]=s[k]; } } }
   return d;
 }
-const SO_ASSESSOR=true;
+const SO_ASSESSOR=true, LIB=["Sparta - SP", "Mesa proprietária"]; function libT(t){return !SO_ASSESSOR||LIB.includes(t)}
 function setView(v){
-  if(SO_ASSESSOR&&v!=="plano"){ if(!cur){const f=advsOf($("selEq").value||teams()[0])[0]; if(f)openAdv(f[0]); return} v="plano"; }
+  if(SO_ASSESSOR){ const t=$("selEq").value||(cur&&ADV[cur]?ADV[cur].e:""), ok=libT(t); $("tabEquipe").parentElement.classList.toggle("lib",ok);
+    if(v==="assist"||(v!=="plano"&&!ok)){ if(!cur||ADV[cur].e!==t){const f=advsOf(t||teams()[0])[0]; if(f)openAdv(f[0]); return} v="plano"; } }
   if(view==="assist"&&v!=="assist"&&adirty){ if(!(aPending&&Date.now()-aPending<6000)){aPending=Date.now(); $("aSaveInfo").textContent="Há alterações não salvas no PDI. Salve, ou clique de novo para descartar."; return} aPending=0; adirty=false; }
   view=v; $("tabPlano").setAttribute("aria-selected",v==="plano"); $("tabEquipe").setAttribute("aria-selected",v==="equipe"); $("tabLider").setAttribute("aria-selected",v==="lider"); $("tabAssist").setAttribute("aria-selected",v==="assist");
   $("viewPlano").hidden=v!=="plano"; $("viewEquipe").hidden=v!=="equipe"; $("viewLider").hidden=v!=="lider"; $("viewAssist").hidden=v!=="assist"; $("savebar").hidden=v!=="plano"; $("savebarL").hidden=v!=="lider"; $("savebarA").hidden=v!=="assist"||!acur; $("lblAdv").hidden=v==="lider"||v==="assist"; $("selEq").parentElement.hidden=v==="assist";
@@ -541,6 +543,7 @@ $("teamTbl").addEventListener("click",e=>{const tr=e.target.closest("tr[data-id]
 $("teamTbl").addEventListener("keydown",e=>{const tr=e.target.closest("tr[data-id]");if(tr&&e.key==="Enter")openAdv(tr.dataset.id)});
 $("selEq").addEventListener("change",()=>{const t=$("selEq").value; if(view==="lider"){openLider(t);return} if(view==="equipe"){ if(dirty)savePlan({flush:true}); fillAdv(t); renderTeam(); } else { const first=advsOf(t)[0]; if(first)openAdv(first[0]); }});
 $("selAdv").addEventListener("change",()=>openAdv($("selAdv").value));
+$("selEq").addEventListener("change",()=>{ if(view==="equipe")setView("equipe"); });
 $("tabPlano").addEventListener("click",()=>{ if(!cur||ADV[cur].e!==$("selEq").value){const f=advsOf($("selEq").value)[0]; if(f)openAdv(f[0]); } else setView("plano")});
 $("tabEquipe").addEventListener("click",()=>setView("equipe"));
 window.addEventListener("hashchange",()=>{const id=location.hash.slice(1); if(id.startsWith("assist")){openA(id.slice(7)||null,{push:false});return} if(id.startsWith("lider-")){const t=teamBySlug(id.slice(6)); if(t&&(t!==lcur||view!=="lider"))openLider(t,{push:false}); return} if(id&&id!==cur&&ADV[id])openAdv(id,{push:false})});
@@ -750,9 +753,9 @@ function renderLider(){
     <div class="pdi-h" style="margin-top:18px">6. Apoio e acompanhamento</div>
     <div class="fo">
       <div class="lfield"><label for="lt_apHead">Apoio do Head Comercial<small>O que você precisa dele e com que frequência</small></label>${ta("apHead","Ex.: acompanhar 2 dos meus 1x1 por mês e me dar feedback")}</div>
-      <div class="lfield"><label for="lt_ritual">Rituais de gestão em 2027<small>1x1, reunião de equipe, acompanhamento dos planos de ação</small></label>${ta("ritual","Ex.: 1x1 semanal com os assessores prioritários, quinzenal com os demais; reunião comercial toda segunda")}</div>
+      <div class="lfield"><label for="lt_ritual">Rituais de gestão em 2027<small>1x1, reunião de equipe, acompanhamento dos planos de ação</small></label>${ta("ritual","Ex.: 1x1 semanal, portal monitorado, acompanhar em visitas, roleplay")}</div>
     </div>
-    <div class="pdi-h" style="margin-top:18px">7. Você: perguntas pessoais e de carreira</div><p class="pdi-intro">Para a conversa entre você e o Head. Responda com calma e com franqueza: é o que orienta o apoio do escritório ao longo de 2027.</p><div class="fo"><div class="lfield"><label for="lt_pMomento">Como você está hoje?<small>O que te dá energia no trabalho e o que tem te desgastado</small></label>${ta("pMomento","")}</div><div class="lfield"><label for="lt_pVida">Que objetivo pessoal você quer realizar em 2027?<small>E como o trabalho ajuda, ou atrapalha, a chegar lá</small></label>${ta("pVida","")}</div><div class="lfield"><label for="lt_pRotina">O que precisa mudar na sua rotina para sustentar o ano?<small>Saúde, família, tempo, energia</small></label>${ta("pRotina","")}</div><div class="lfield"><label for="lt_cOnde">Onde você quer estar daqui a 3 anos?<small>Ex.: liderar uma equipe maior, abrir uma praça nova, virar sócio, voltar a focar na carteira</small></label>${ta("cOnde","")}</div><div class="lfield"><label for="lt_cFalta">O que falta para chegar lá?<small>Competências, resultados, experiências que você ainda não teve</small></label>${ta("cFalta","")}</div><div class="lfield"><label for="lt_cProx">Qual o próximo passo concreto em 2027?<small>E quando vocês voltam a conversar sobre ele</small></label>${ta("cProx","")}</div><div class="lfield"><label for="lt_cForm">Qual habilidade você quer desenvolver em 2027 para alcançar seus resultados?<small>Ex.: dar feedback, conduzir 1x1, delegar, recrutar e formar assessores, gestão por indicadores, negociação, comunicação e oratória, gestão do tempo, inteligência emocional</small></label>${ta("cForm","Qual habilidade e como vai desenvolver: prática, curso, certificação, mentoria")}</div></div>
+    <div class="pdi-h" style="margin-top:18px">7. Você: perguntas pessoais e de carreira</div><p class="pdi-intro">Para a conversa entre você e o Head. Responda com calma e com franqueza: é o que orienta o apoio do escritório ao longo de 2027.</p><div class="fo"><div class="lfield"><label for="lt_pMomento">Como você está hoje?<small>O que te dá energia no trabalho e o que tem te desgastado</small></label>${ta("pMomento","")}</div><div class="lfield"><label for="lt_pVida">Que objetivo pessoal você quer realizar em 2027?<small>E como o trabalho ajuda, ou atrapalha, a chegar lá</small></label>${ta("pVida","")}</div><div class="lfield"><label for="lt_pRotina">O que precisa mudar na sua rotina para sustentar o ano?<small>Saúde, família, tempo, energia</small></label>${ta("pRotina","")}</div><div class="lfield"><label for="lt_cOnde">Onde você quer estar daqui a 3 anos?<small>Ex.: liderar uma equipe maior, abrir uma praça nova, virar sócio, voltar a focar na carteira</small></label>${ta("cOnde","")}</div><div class="lfield"><label for="lt_cFalta">O que falta para chegar lá?<small>Competências, resultados, experiências que você ainda não teve</small></label>${ta("cFalta","")}</div><div class="lfield"><label for="lt_cProx">Qual o próximo passo concreto em 2027?<small>E quando vocês voltam a conversar sobre ele</small></label>${ta("cProx","")}</div><div class="lfield"><label for="lt_cForm">Qual habilidade você quer desenvolver em 2027 para alcançar seus resultados?<small>Ex.: dar feedback, conduzir 1x1, delegar, recrutar e formar assessores, gestão por indicadores, negociação, comunicação e oratória, gestão do tempo, inteligência emocional</small></label>${ta("cForm","Qual habilidade e como vai desenvolver: prática, curso, certificação, mentoria")}</div><div class="lfield"><label for="lt_cTime">Quais habilidades do time você quer desenvolver em 2027?<small>Ex.: prospecção e indicação, abordagem de clientes de alta renda, planejamento financeiro e sucessório, alocação e conhecimento de produtos, condução de reuniões de revisão, negociação e fechamento</small></label>${ta("cTime","Quais habilidades, em quem e como: treinamento, acompanhamento em reunião, trilha de estudo, certificação")}</div></div>
     <details class="ex"><summary>Ver exemplo de entrega preenchida</summary>
       <p><b>Competência:</b> desenvolver assessores com dificuldade de captação.</p>
       <p><b>Ponto de partida:</b> o time acumula meses de captação negativa e parte dos assessores chega ao 1x1 sem oportunidades qualificadas ou próximos passos claros.</p>
@@ -969,8 +972,9 @@ async function boot(){
     const dt=new Date(BASE.asof+"T12:00:00"); $("asof").textContent="Ponto de partida: Louro, "+(BASE.foto?"foto de "+BASE.foto:"posição de "+dt.toLocaleDateString("pt-BR"));
     if(first){ $("loading").hidden=true; $("selEq").innerHTML=teams().map(t=>`<option>${t}</option>`).join("");
       const qs=new URLSearchParams(location.search); let h=location.hash.slice(1);
-      if(SO_ASSESSOR&&(h.startsWith("lider")||h.startsWith("assist")))h="";
+      if(SO_ASSESSOR&&(h.startsWith("assist")||(h.startsWith("lider")&&!libT(teamBySlug(h.slice(6))))))h="";
       const qe=qs.get("equipe")||(SO_ASSESSOR?qs.get("lider"):null), te=qe?teamBySlug(slug(qe)):null;
+      if(SO_ASSESSOR&&!h&&qs.get("lider")&&te&&libT(te))h="lider-"+slug(te);
       if(!h&&qs.get("a")){const hit=findAdv(qs.get("a")); if(hit)h=hit;}
       if(!h&&te){const f=advsOf(te)[0]; if(f)h=f[0];}
       if(!SO_ASSESSOR&&!h&&qs.get("lider")){h="lider-"+slug(qs.get("lider"));}
