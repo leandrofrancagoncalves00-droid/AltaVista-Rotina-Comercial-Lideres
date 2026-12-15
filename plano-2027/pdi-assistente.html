@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Meu PDI 2027</title>
+<style>
+:root{--bg:#f3f5f7;--surface:#fff;--ink:#14212b;--muted:#5b6b78;--line:#d9e0e6;--accent:#0f5e7a;--accent-soft:#e1eef3;--input:#fff8e1;--input-line:#e8d48a;--ok:#1d5c38;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root{--bg:#0f161c;--surface:#16212a;--ink:#e4ebf0;--muted:#93a4b1;--line:#2a3a46;--accent:#5fb4d2;--accent-soft:#183544;--input:#2c2817;--input-line:#5e5326;--ok:#8fd6a9;--warn:#e0b060}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:820px;margin:0 auto;padding:28px 18px 120px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:var(--muted);font-size:13.5px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:16px}
+.intro{color:var(--muted);font-size:14px;margin:0}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin:0 0 12px}
+.q{margin-bottom:16px}.q:last-child{margin-bottom:0}
+label{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}label small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+textarea{width:100%;min-height:76px;resize:vertical;font:inherit;color:var(--ink);background:var(--input);border:1px solid var(--input-line);border-radius:8px;padding:8px 10px}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:12px 18px}
+.bar div{max-width:820px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:flex-end}
+.bar span{flex:1;font-size:13px;color:var(--muted)}.bar span.ok{color:var(--ok)}.bar span.warn{color:var(--warn)}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+.msg{margin-top:40px;color:var(--muted)}
+</style></head><body><main>
+<div id="top"><h1>Meu PDI 2027</h1><div class="sub" id="who">Carregando…</div></div>
+<div id="app"></div>
+</main>
+<div class="bar" id="bar" hidden><div><span id="info"></span><button id="save">Salvar respostas</button></div></div>
+<script>
+(function(){
+const SB_URL="https://wklgqghxsddkhrmplpgu.supabase.co", SB_KEY="sb_publishable_nLV82e6T4_7F-cEOOaaF4g_WzXe9QlM", H={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};
+const PERG=[["1. Momento atual", "responde o assistente", [["pq_desc", "Como você descreveria o seu trabalho hoje para alguém de fora?"], ["pq_energia", "Que parte da rotina te dá mais energia? E qual mais te desgasta?"], ["pq_prep", "De 0 a 10, quanto você se sente preparado para o que te pedem hoje? O que falta para chegar a 10?"], ["pq_talento", "Tem algo que você faz muito bem e que o time ainda não aproveita?"]]], ["2. Relação com os assessores", "responde o assistente", [["pq_flui", "Com quais assessores o trabalho flui melhor, e por quê?", "", ["Daily Banker"]], ["pq_ruido", "Onde mais acontece retrabalho ou ruído com os assessores?", "", ["Daily Banker"]], ["pq_autonomia", "Você tem autonomia para resolver sem esperar o assessor? Em que tipo de demanda falta autonomia?", "", ["Daily Banker"]]]], ["3. Execução e qualidade", "responde o assistente", [["pq_chamados", "Quais tipos de chamado você mais atende no HubSpot? Em quais você é mais lento?"], ["pq_erro", "Qual foi o erro mais relevante dos últimos 6 meses, e o que mudou depois dele?"], ["pq_padrao", "Que tarefa repetitiva poderia ser padronizada ou automatizada?"], ["pq_trava", "Qual processo com a XP, a Avenue ou a XP Internacional mais trava? O que você sugere para resolver?"]]], ["4. Proatividade e cliente", "responde o assistente", [["pq_sugeriu", "Você já sugeriu ao assessor alguma ação com um cliente antes de ele pedir? Conte um exemplo.", "", ["Daily Banker"]], ["pq_saber", "O que você precisaria saber dos clientes para ajudar mais o assessor?", "", ["Daily Banker"]]]], ["5. Desenvolvimento e carreira", "responde o assistente", [["pq_2anos", "Onde você quer estar daqui a 2 anos?", "Daily Banker sênior, Middle Office especialista, migrar para assessor, outra área"], ["pq_habil", "Qual habilidade você quer desenvolver em 2027?", "Ex.: conhecimento de produtos, comunicação com o cliente, organização e priorização, sistemas (Hub, HubSpot), certificação (CPA-20, CEA)"], ["pq_cert", "Que certificação você pretende tirar em 2027, e até quando?"], ["pq_mentor", "Quem no escritório você gostaria de ter como referência ou mentor?"]]], ["6. Apoio do líder", "responde o assistente", [["pq_lider", "O que o seu líder pode fazer de diferente para você render mais?"], ["pq_freq", "Com que frequência você quer conversar sobre o seu desenvolvimento?"]]], ["7. Pessoal", "responde o assistente", [["pq_pessoal", "Que objetivo pessoal você quer realizar em 2027?"], ["pq_comemora", "Como vai comemorar se cumprir o seu PDI?"]]]];
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const t=new URLSearchParams(location.search).get("t")||"";
+let doc=null, dirty=false, saving=false;
+function fail(m){$("who").textContent="";$("app").innerHTML=`<p class="msg">${m}</p>`;}
+if(!/^[A-Za-z0-9_-]{10,}$/.test(t)){fail("Link incompleto. Abra o link exatamente como recebeu do seu líder.");return}
+async function load(){
+  const r=await fetch(SB_URL+"/rest/v1/plano_2027?select=data&path=eq."+encodeURIComponent("assist_resp/"+t),{headers:H,cache:"no-store"});
+  if(!r.ok)throw new Error(r.status); const rows=await r.json(); return rows[0]?rows[0].data:null;
+}
+function info(m,c){$("info").textContent=m;$("info").className=c||"";}
+function render(){
+  const R=doc.respostas||{};
+  $("who").textContent=doc.nome+" · "+doc.funcao;
+  const blocks=PERG.map(([tt,,its])=>[tt.replace(/^\d+\.\s*/,""),its.filter(i=>!i[3]||i[3].includes(doc.funcao))]).filter(([,its])=>its.length);
+  $("app").innerHTML=`<div class="card"><p class="intro">Estas perguntas preparam a sua conversa de PDI com o seu líder. Responda com calma e com as suas palavras; não existe resposta certa. Você pode salvar e voltar depois pelo mesmo link. Só você e o seu líder veem as respostas.</p></div>`+
+    blocks.map(([tt,its],n)=>`<div class="card"><h2>${n+1}. ${esc(tt)}</h2>${its.map(([k,l,hn])=>`<div class="q"><label for="q_${k}">${esc(l)}${hn?`<small>${esc(hn)}</small>`:""}</label><textarea id="q_${k}" data-k="${k}">${esc(R[k])}</textarea></div>`).join("")}</div>`).join("");
+  $("bar").hidden=false;
+  info(doc.updatedAt?"Salvo em "+new Date(doc.updatedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Ainda não salvo", doc.updatedAt?"ok":"");
+}
+document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.k; if(!k||!doc)return; doc.respostas=doc.respostas||{}; doc.respostas[k]=e.target.value; dirty=true; info("Alterações não salvas","warn");});
+async function save(){
+  if(!doc||saving)return; saving=true; $("save").disabled=true; info("Salvando…");
+  try{
+    doc.updatedAt=Date.now();
+    const r=await fetch(SB_URL+"/rest/v1/plano_2027?on_conflict=path",{method:"POST",keepalive:true,headers:Object.assign({"Prefer":"resolution=merge-duplicates,return=minimal"},H),
+      body:JSON.stringify([{path:"assist_resp/"+t,colecao:"assist_resp",doc_id:t,data:doc,updated_at:new Date().toISOString()}])});
+    if(!r.ok)throw new Error(r.status);
+    dirty=false; info("Salvo em "+new Date(doc.updatedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}),"ok");
+  }catch(e){ info("Não consegui salvar ("+e.message+"). Confira a conexão e tente de novo.","warn"); }
+  saving=false; $("save").disabled=false;
+}
+$("save").addEventListener("click",save);
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+load().then(d=>{ if(!d){fail("Não encontrei o seu PDI. Confira se o link está completo ou peça um novo ao seu líder.");return} doc=d; render(); })
+  .catch(e=>fail("Não consegui abrir o seu PDI agora ("+e.message+"). Confira a conexão e tente de novo."));
+})();
+</script></body></html>
