@@ -210,7 +210,7 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
       <div class="tbl-wrap"><table class="team" id="aList"></table></div>
       <div class="note">Clique num nome para abrir o PDI.</div></div>
     <div id="aPdi" hidden>
-      <div class="who"><h2 id="aName"></h2><span class="chip" id="aStatus">Novo</span></div>
+      <div class="who"><h2 id="aName"></h2><span class="chip" id="aStatus">Novo</span><span id="aLinkBox" hidden style="margin-left:auto;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sub" id="aLinkInfo"></span><button class="btn" id="aLinkCopy">Copiar link do assistente</button><button class="btn" id="aLinkWa">Enviar no WhatsApp</button></span></div>
       <div class="grid">
         <div class="card full"><header><span class="step">Passo 1</span><h2>Quem é e onde está hoje</h2></header><div id="aP1"></div></div>
         <div class="card full"><header><span class="step">Passo 2</span><h2>Conversa: perguntas para o assistente e para o líder</h2></header><div id="aPQ"></div></div>
@@ -253,6 +253,7 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
 </div>
 
 <script src="data.js"></script>
+<script>window.PDI_TOK={"A20795": "GdSRKRZRPl8TBtht", "A22787": "6DqHx5LMbotqLNxG", "A61863": "sB9mAJSUefys1o8U", "A29102": "nbW_yqh9v9I9LHLh", "A27825": "fRNPO8PD1CSJn7lM", "A40124": "S9rrk_s3eVVyKrWo", "A43332": "cKUGwGbr34EwL329", "A39365": "VGZL2sp2Ubj-4QIb", "A58630": "dPLHUqUeEXfKw_aI", "A57226": "EFMrqV7WK5sEYGCP", "A58360": "WHTu6RV9CJprzrbk", "A99892": "prVZhPbRVDFUAwpw", "A1874": "TefdLMI9jB0masWj", "A3367": "01W0LBHMRTv8Laju", "novo-david-saraty": "4toEpVzXlWg52o2w", "novo-richard-alves": "MwzNs65cGiAhJsAS", "novo-ana-luiza-pereira": "NqQLsnrYWF132azP"};</script>
 <script>
 (function(){
 const CLASSES=[["Renda Fixa (Emissão Bancária / FGC)",.005],["Renda Fixa Crédito Privado (inclui LF)",.014],["Títulos Públicos",.002],["Tesouro Direto",0],
@@ -836,6 +837,13 @@ const aT=(k,ph="",area=false)=>area?`<textarea class="txt" data-a="${k}" placeho
 const aS=(k,opts,num=false)=>`<select class="txt" data-a="${k}"${num?' data-n="1"':""}>${opts.map(([v,l])=>`<option value="${esc(v)}"${String(ainputs[k])===String(v)?" selected":""}>${esc(l)}</option>`).join("")}</select>`;
 function aGap(x,k){const h=x["h_"+k],m=x["m_"+k]; return !m?'<span class="sub">Defina a meta</span>':h>=m?'<span class="flag ok">Na meta</span>':m-h>=2?'<span class="flag no">Faltam '+(m-h)+' níveis</span>':'<span class="flag mid">Falta 1 nível</span>'}
 function aR(k,q){ const r=ARESP[acur], v=q!=="responde o líder"&&r&&r.respostas&&r.respostas[k]; return v?`<div class="aresp"><span>Resposta do assistente</span>${esc(v)}</div>`:"" }
+// link individual do assistente (pdi-assistente.html?t=...): os códigos só vêm na página do PDI da Rotina (window.PDI_TOK)
+const A_TOK=window.PDI_TOK||{};
+function aLinkMsg(){ const t=A_TOK[acur]; if(!t)return null; const u=new URL("pdi-assistente.html?t="+t,location.href).href, n=((A_BYID[acur]||{}).n||"").split(" ")[0];
+  return `Oi, ${n}! Este é o link do seu PDI 2027. Responda com calma, com as suas palavras, e clique em Salvar; dá para voltar depois pelo mesmo link. O link é só seu, não encaminhe. ${u}` }
+function renderALink(){ const b=$("aLinkBox"); if(b){ b.hidden=!A_TOK[acur]; b.style.display=b.hidden?"none":"inline-flex"; } }
+$("aLinkCopy").addEventListener("click",async()=>{ const m=aLinkMsg(); if(!m)return; try{ await navigator.clipboard.writeText(m); $("aLinkInfo").textContent="Mensagem com o link copiada. Cole na conversa com o assistente."; }catch(e){ $("aLinkInfo").textContent=m.slice(m.lastIndexOf("http")); } });
+$("aLinkWa").addEventListener("click",()=>{ const m=aLinkMsg(); if(m)window.open("https://wa.me/?text="+encodeURIComponent(m),"_blank","noopener"); });
 function renderAList(){
   const extra=Object.keys(ASSIST).filter(id=>!A_BYID[id]).sort((a,b)=>(ASSIST[a].nome||"").localeCompare(ASSIST[b].nome||"","pt")), ids=A_TIME.map(r=>r.id).concat(extra);
   const nSal=ids.filter(id=>ASSIST[id]).length, fOf=id=>loadA(id).funcao, nDB=ids.filter(id=>fOf(id)==="Daily Banker").length, nMO=ids.filter(id=>fOf(id)==="Middle Office").length;
@@ -887,6 +895,7 @@ function renderA(){
   renderAStatus();
 }
 function renderAStatus(){
+  renderALink();
   if(!acur||!ainputs)return;
   const s=ASSIST[acur], st=$("aStatus"), info=$("aSaveInfo");
   st.className="chip"+(adirty?" dirty":s?" saved":""); st.textContent=adirty?"Alterações não salvas":s?"PDI salvo":A_BYID[acur]?"Pendente":"Novo";
