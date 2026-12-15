@@ -210,7 +210,7 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
       <div class="tbl-wrap"><table class="team" id="aList"></table></div>
       <div class="note">Clique num nome para abrir o PDI.</div></div>
     <div id="aPdi" hidden>
-      <div class="who"><h2 id="aName"></h2><span class="chip" id="aStatus">Novo</span><span id="aLinkBox" hidden style="margin-left:auto;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sub" id="aLinkInfo"></span><button class="btn" id="aLinkCopy">Copiar link do assistente</button><button class="btn" id="aLinkWa">Enviar no WhatsApp</button></span></div>
+      <div class="who"><h2 id="aName"></h2><span class="chip" id="aStatus">Novo</span><span id="aLinkBox" hidden style="margin-left:auto;display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="sub" id="aLinkInfo"></span><button class="btn" id="aLinkCopy">Copiar link</button><button class="btn" id="aLinkWa">Enviar no WhatsApp</button></span></div>
       <div class="grid">
         <div class="card full"><header><span class="step">Passo 1</span><h2>Quem é e onde está hoje</h2></header><div id="aP1"></div></div>
         <div class="card full"><header><span class="step">Passo 2</span><h2>Conversa: perguntas para o assistente e para o líder</h2></header><div id="aPQ"></div></div>
@@ -842,7 +842,8 @@ const A_TOK=window.PDI_TOK||{};
 function aLinkMsg(){ const t=A_TOK[acur]; if(!t)return null; const u=new URL("pdi-assistente.html?t="+t,location.href).href, n=((A_BYID[acur]||{}).n||"").split(" ")[0];
   return `Oi, ${n}! Este é o link do seu PDI 2027. Responda com calma, com as suas palavras, e clique em Salvar; dá para voltar depois pelo mesmo link. O link é só seu, não encaminhe. ${u}` }
 function renderALink(){ const b=$("aLinkBox"); if(b){ b.hidden=!A_TOK[acur]; b.style.display=b.hidden?"none":"inline-flex"; } }
-$("aLinkCopy").addEventListener("click",async()=>{ const m=aLinkMsg(); if(!m)return; try{ await navigator.clipboard.writeText(m); $("aLinkInfo").textContent="Mensagem com o link copiada. Cole na conversa com o assistente."; }catch(e){ $("aLinkInfo").textContent=m.slice(m.lastIndexOf("http")); } });
+function aLinkUrl(){ const t=A_TOK[acur]; return t?new URL("pdi-assistente.html?t="+t,location.href).href:null }
+$("aLinkCopy").addEventListener("click",async()=>{ const u=aLinkUrl(); if(!u)return; try{ await navigator.clipboard.writeText(u); $("aLinkInfo").textContent="Link copiado"; }catch(e){ $("aLinkInfo").textContent=u; } });
 $("aLinkWa").addEventListener("click",()=>{ const m=aLinkMsg(); if(m)window.open("https://wa.me/?text="+encodeURIComponent(m),"_blank","noopener"); });
 function renderAList(){
   const extra=Object.keys(ASSIST).filter(id=>!A_BYID[id]).sort((a,b)=>(ASSIST[a].nome||"").localeCompare(ASSIST[b].nome||"","pt")), ids=A_TIME.map(r=>r.id).concat(extra);
