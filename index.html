@@ -473,6 +473,7 @@
   .resg-table tr[data-nome]:hover,.resg-table tr[data-team]:hover{background:var(--surface-2);}
   .resg-faltam{font-size:11.5px;color:var(--ink-500);}
   .resg-aviso{font-size:12.5px;font-weight:700;color:var(--critical);}
+  .resg-form{display:flex;flex-direction:column;gap:10px;}
   #overviewResgates,#teamResgates{margin-top:14px;margin-bottom:14px;}
 
   .prev-notes-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;flex-direction:column;gap:6px;}
@@ -2839,29 +2840,118 @@
     });
   }
 
+  // Cadastro direto no quadro da equipe: o líder lança o cliente de um assessor ou o dele.
+  var RESG_LIDER = "Líder da equipe"; // chave fixa dos resgates de clientes do próprio líder
+  var resgForm = null;                // formulário aberto (mantido entre redesenhos da tela)
+  function resgNomeLider(team){
+    var S = window.BASES_DATA, n = S && S.lideres ? S.lideres[team] : "";
+    return n || (team === "AV Anywhere" ? "" : RESG_LIDER);
+  }
+  function resgFormHtml(f, nomes, lider){
+    var opt = function(v, txt, sel){ return '<option value="'+esc(v)+'"'+(sel===v?' selected':'')+'>'+esc(txt)+'</option>'; };
+    return '<div class="deal-card resg-form">'+
+      '<div class="deal-fields">'+
+        '<label>De quem é o cliente?<select data-rf="dono"'+(f.id?' disabled':'')+'>'+opt("", "Selecione", f.dono)+
+          (lider ? opt(RESG_LIDER, "Meu cliente ("+lider+")", f.dono) : '')+
+          nomes.map(function(n){ return opt(n, n, f.dono); }).join("")+'</select></label>'+
+        '<label>Cliente<input type="text" data-rf="cliente" placeholder="Nome ou código da conta" value="'+esc(f.cliente)+'"></label>'+
+        '<label>Valor (R$)<input type="text" inputmode="numeric" data-rf="valor" placeholder="0" value="'+(f.valor?formatValorDigits(String(f.valor)):"")+'"></label>'+
+        '<label>Data prevista<input type="date" data-rf="data" value="'+esc(f.data)+'"></label>'+
+        '<label>Motivo<select data-rf="motivo">'+opt("", "Selecione", f.motivo)+RESG_MOTIVOS.map(function(o){ return opt(o, o, f.motivo); }).join("")+'</select></label>'+
+        '<label>Situação<select data-rf="status">'+RESG_STATUS.map(function(o){ return opt(o, o, f.status); }).join("")+'</select></label>'+
+      '</div>'+
+      '<textarea class="resg-acao" data-rf="acao" placeholder="O que está sendo feito para reter? (próximo passo, quem e até quando)">'+esc(f.acao)+'</textarea>'+
+      '<div class="ata-actions"><button type="button" class="btn primary resg-salvar">Salvar resgate</button><button type="button" class="btn resg-cancelar">Cancelar</button>'+
+        (f.id ? '<button type="button" class="btn resg-remover">Remover</button>' : '')+'</div>'+
+    '</div>';
+  }
+  function resgGravar(team, dono, list){
+    setResgates(team, dono, list);
+    markDirty("resg", scheduleKey(team, dono));
+    pushResgates(team, dono);
+  }
+  function resgSalvarForm(){
+    var f = resgForm;
+    if(!f) return;
+    if(!f.dono){ showToast("Escolha de quem é o cliente"); return; }
+    if(!f.cliente.trim()){ showToast("Informe o cliente"); return; }
+    if(!Number(f.valor)){ showToast("Informe o valor"); return; }
+    var m = resgMes();
+    var item = { id: f.id || genId(), cliente: f.cliente.trim(), valor: f.valor, data: f.data, motivo: f.motivo, status: f.status, acao: f.acao };
+    var achou = false;
+    var list = getResgates(f.team, f.dono).filter(function(r){ return !(r.status === RESG_NENHUM && r.data === m); })
+      .map(function(r){ if(r.id === item.id){ achou = true; return item; } return r; });
+    if(!achou) list.push(item);
+    resgForm = null;
+    resgGravar(f.team, f.dono, list);
+    renderTeamResgates();
+    showToast("Resgate salvo");
+  }
+
   function renderTeamResgates(){
-    var box = $("teamResgates"), m = resgMes(), team = currentTeam;
+    var box = $("teamResgates"), m = resgMes(), team = currentTeam, lider = resgNomeLider(team);
     var nomes = ADVISORS.filter(function(a){ return a.equipe === team; }).map(function(a){ return a.nome; });
     var linhas = [], faltam = [], todos = [];
+    var junta = function(n){
+      getResgates(team, n).forEach(function(r){
+        if(resgVisivel(r, m)) linhas.push({ nome:n, r:r });
+        if(resgConta(r, m)) todos.push(r);
+      });
+    };
     nomes.forEach(function(n){
-      var l = getResgates(team, n);
-      if(!resgMapeado(l, m)) faltam.push(n);
-      l.forEach(function(r){ if(resgConta(r, m)){ linhas.push({ nome:n, r:r }); todos.push(r); } });
+      if(!resgMapeado(getResgates(team, n), m)) faltam.push(n);
+      junta(n);
     });
+    junta(RESG_LIDER);
     linhas.sort(function(a,b){ return (resgAberto(b.r)-resgAberto(a.r)) || ((Number(b.r.valor)||0) - (Number(a.r.valor)||0)); });
+    var f = resgForm && resgForm.team === team ? resgForm : null;
     box.innerHTML = '<div class="pipeline-section">'+
       '<div class="pipeline-head"><div><h3>Resgates programados da equipe · '+resgMesLabel(m)+'</h3>'+
-      '<p class="desc">'+(nomes.length-faltam.length)+' de '+nomes.length+' assessores mapeados. Clique na linha para abrir o assessor.</p></div></div>'+
+      '<p class="desc">'+(nomes.length-faltam.length)+' de '+nomes.length+' assessores mapeados. Clique na linha para ver ou editar.</p></div>'+
+      (f ? '' : '<button type="button" class="btn primary resg-novo">+ Resgate</button>')+'</div>'+
       '<p class="resg-aviso">O líder precisa avisar os resgates acima de R$ 1 mi.</p>'+
+      (f ? resgFormHtml(f, nomes, lider) : '')+
       '<div class="resg-resumo">'+resgStatsHtml(resgTotais(todos, m), m)+'</div>'+
       (linhas.length ? '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th>Cliente</th><th class="num">Valor</th><th>Data</th><th>Motivo</th><th>Situação</th></tr>'+
-        linhas.map(function(x){
-          return '<tr data-nome="'+esc(x.nome)+'"><td>'+esc(x.nome)+'</td><td>'+esc(x.r.cliente||"—")+'</td><td class="num">'+resgDinheiro(Number(x.r.valor)||0)+'</td><td>'+resgDataCurta(x.r.data)+'</td><td>'+esc(x.r.motivo||"—")+'</td><td>'+esc(x.r.status||"")+'</td></tr>';
+        linhas.map(function(x, i){
+          var quem = x.nome === RESG_LIDER ? (lider && lider !== RESG_LIDER ? lider+" (líder)" : RESG_LIDER) : x.nome;
+          return '<tr data-nome="'+esc(x.nome)+'" data-i="'+i+'"><td>'+esc(quem)+'</td><td>'+esc(x.r.cliente||"—")+'</td><td class="num">'+resgDinheiro(Number(x.r.valor)||0)+'</td><td>'+resgDataCurta(x.r.data)+'</td><td>'+esc(x.r.motivo||"—")+'</td><td>'+esc(x.r.status||"")+'</td></tr>';
         }).join("")+'</table></div>' : '')+
       (faltam.length ? '<p class="resg-faltam"><b>Falta perguntar:</b> '+faltam.map(esc).join(", ")+'</p>' : '')+
     '</div>';
-    Array.prototype.forEach.call(box.querySelectorAll("tr[data-nome]"), function(tr_){
-      tr_.addEventListener("click", function(){ showAdvisor(team, tr_.getAttribute("data-nome")); });
+
+    Array.prototype.forEach.call(box.querySelectorAll("tr[data-i]"), function(tr_){
+      tr_.addEventListener("click", function(){
+        var x = linhas[Number(tr_.getAttribute("data-i"))];
+        if(x.nome !== RESG_LIDER){ showAdvisor(team, x.nome); return; }
+        resgForm = { team:team, dono:RESG_LIDER, id:x.r.id, cliente:x.r.cliente||"", valor:x.r.valor||"", data:x.r.data||"", motivo:x.r.motivo||"", status:x.r.status||"Programado", acao:x.r.acao||"" };
+        renderTeamResgates();
+      });
+    });
+    var novo = box.querySelector(".resg-novo");
+    if(novo) novo.addEventListener("click", function(){
+      resgForm = { team:team, dono:"", id:null, cliente:"", valor:"", data:"", motivo:"", status:"Programado", acao:"" };
+      renderTeamResgates();
+    });
+    if(!f) return;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-rf]"), function(el){
+      el.addEventListener(el.tagName==="SELECT" ? "change" : "input", function(){
+        var campo = el.getAttribute("data-rf");
+        if(campo === "valor"){
+          var digits = el.value.replace(/\D/g,"");
+          el.value = formatValorDigits(digits);
+          f.valor = digits;
+        } else f[campo] = el.value;
+      });
+    });
+    box.querySelector(".resg-salvar").addEventListener("click", resgSalvarForm);
+    box.querySelector(".resg-cancelar").addEventListener("click", function(){ resgForm = null; renderTeamResgates(); });
+    var rm = box.querySelector(".resg-remover");
+    if(rm) rm.addEventListener("click", function(){
+      if(!confirm("Remover este resgate? Se ele aconteceu ou foi revertido, prefira mudar a Situação para manter o histórico.")) return;
+      resgForm = null;
+      resgGravar(team, f.dono, getResgates(team, f.dono).filter(function(r){ return r.id !== f.id; }));
+      renderTeamResgates();
     });
   }
 
@@ -2876,6 +2966,7 @@
         if(resgMapeado(l, m)) ok++;
         l.forEach(function(r){ if(resgConta(r, m)) todos.push(r); });
       });
+      getResgates(t, RESG_LIDER).forEach(function(r){ if(resgConta(r, m)) todos.push(r); });
       geral = geral.concat(todos); mapeados += ok; total += nomes.length;
       return { team:t, t:resgTotais(todos, m), ok:ok, n:nomes.length };
     });
