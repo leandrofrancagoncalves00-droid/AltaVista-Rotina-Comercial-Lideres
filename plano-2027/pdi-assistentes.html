@@ -276,7 +276,7 @@ function defaults(a){
   const recAlvo=a.roa>0?Math.round(a.net*roa/12*1.25/1000)*1000:Math.round((a.net+500000*12)*roa/12/100)*100;   // início de carteira: R$ 500 mil/mês de captação
   const payout=.4, remAlvo=Math.round(recAlvo*payout/100)*100;   // meta é o que fica com o assessor; a receita do escritório sai dela
   return {net:a.net,cli:a.cli,sow:sowOk(a)?a.sow:.35,churn:.01,roa,payout,h:12,remAlvo,roaAlvo:roa,pctBase:.4,
-    fpPct:a.cli?Math.min((a.fpN||0)/a.cli,1):0,msv:a.msv||0,fpMeta:.5,msvMeta:.8,sau:a.sau||0,sauMeta:.6,pa:0,carta:0,comTipo:"",comDesc:"",comValor:0,comQuando:"",feePct:a.fee||0,feeMeta:Math.min(Math.round(((a.fee||0)+.1)*100)/100,1),weaPct:a.wea||0,weaMeta:Math.min(Math.round(((a.wea||0)+.1)*100)/100,1),
+    c3:a.c3||0,fpPct:a.c3?Math.min((a.fp3||0)/a.c3,1):0,msv:a.msv||0,fpMeta:.5,msvMeta:.8,sau:a.sau||0,sauMeta:.6,pa:0,carta:0,comTipo:"",comDesc:"",comValor:0,comQuando:"",feePct:a.fee||0,feeMeta:Math.min(Math.round(((a.fee||0)+.1)*100)/100,1),weaPct:a.wea||0,weaMeta:Math.min(Math.round(((a.wea||0)+.1)*100)/100,1),
     t1:.5,t2:.6,t3:.8,t4:.9,ticket:300000,f1:.8,f2:.6,tkF:null,
     mixRoa:mixRoa0.map(r=>Math.round(r*cal*1e5)/1e5),mixAloc:a.mix.slice()};
 }
@@ -285,7 +285,7 @@ function calc(x,a){
   r.pot=x.sow>0?x.net/x.sow-x.net:0; r.tkp=x.cli>0?r.pot/x.cli:0;
   r.chm=x.net*x.churn; r.chp=r.chm*x.h; r.recAtual=x.net*x.roa/12; r.remAtual=r.recAtual*x.payout; r.remAlvo=x.remAlvo; r.recAlvo=x.payout>0?x.remAlvo/x.payout:0;
   r.netAlvo=x.roaAlvo>0?r.recAlvo*12/x.roaAlvo:0;
-  r.fpFazer=ceil((x.fpMeta-x.fpPct)*x.cli); r.fpMes=ceil(r.fpFazer/x.h);
+  r.fpFazer=ceil((x.fpMeta-x.fpPct)*x.c3); r.fpMes=ceil(r.fpFazer/x.h);
   r.segAno=x.pa*.5*.8*x.payout; r.consAno=x.carta*.04*.8*x.payout; r.seg=r.segAno/12; r.cons=r.consAno/12; r.remTotal=r.remAlvo+r.seg+r.cons; r.capMes=x.h>0?(r.netAlvo-x.net)/x.h:0;
   r.capPer=r.capMes*x.h+r.chp; r.capBase=r.capPer*x.pctBase; r.capNovo=r.capPer-r.capBase;
   r.nnm=a.nnm; r.ritmo=a.nnm>0?r.capMes/a.nnm:null;
@@ -324,7 +324,7 @@ function render(){
   $("p1").innerHTML=
     row("NET atual","Louro, posição de "+(BASE.foto||"30/11/2026"),inp("net","brl"))+
     row("Clientes","Louro, foto de "+(a.foto||"outubro/2026"),inp("cli","int"))+
-    row("% da base com planejamento financeiro (FP)",(a.fpN||0)+" FPs criados por você na planilha de FP de "+((BASE&&BASE.refFp)?new Date(BASE.refFp+"T12:00:00").toLocaleDateString("pt-BR"):"out/2026")+" ÷ clientes",inp("fpPct","pct"))+
+    row("% dos clientes acima de R$ 300 mil com FP",(a.fp3||0)+" de "+(a.c3||0)+" clientes acima de R$ 300 mil (NET de "+(BASE.foto||"30/11/2026")+") têm FP na planilha de "+((BASE&&BASE.refFp)?new Date(BASE.refFp+"T12:00:00").toLocaleDateString("pt-BR"):"out/2026"),inp("fpPct","pct"))+
     row("Modelo de Servir atual",a.msv?"Índice médio dos seus clientes em outubro/2026 (Louro)":"Sem índice no Louro em outubro",inp("msv","pct"))+
     row("Saúde do Cliente atual",a.sau?"Índice médio dos seus clientes em outubro/2026 (Louro)":"Sem índice no Louro em outubro",inp("sau","pct"))+
     row("% do NET em Fee Fixo","Contas com Fee Fixo ativo ÷ NET (Louro, posição de 29/10/2026)",inp("feePct","pct"))+
@@ -352,9 +352,9 @@ function render(){
     row("Captação líquida média por mês em 2026","Jan–nov, NNM como no BI",brl(r.nnm))+
     row("Ritmo pedido vs 2026","",r.ritmo==null?'<span class="flag mid">2026 sem captação positiva</span>':`<span class="flag ${r.ritmo>2?"no":r.ritmo>1.3?"mid":"ok"}">${r.ritmo.toLocaleString("pt-BR",{maximumFractionDigits:1})}x</span>`)+
     `<div class="row sec"><div class="l"><b>Objetivos Alta Vista</b></div><div></div></div>`+
-    row("Planejamento financeiro hoje","Clientes com FP (do passo 1)",pct(x.fpPct)+" · "+int(x.fpPct*x.cli)+" FPs")+
-    row("% da base com FP em dez/2027","Meta do escritório: 50%",inp("fpMeta","pct"))+
-    row("Planejamento financeiro em dez/2027","",pct(Math.max(x.fpMeta,x.fpPct))+" · "+int(Math.max(x.fpMeta,x.fpPct)*x.cli)+" FPs","hi")+
+    row("Planejamento financeiro hoje","Clientes acima de R$ 300 mil com FP (do passo 1)",pct(x.fpPct)+" · "+int(x.fpPct*x.c3)+" FPs")+
+    row("% dos clientes acima de R$ 300 mil com FP em dez/2027","Meta do escritório: 50%",inp("fpMeta","pct"))+
+    row("Planejamento financeiro em dez/2027","",pct(Math.max(x.fpMeta,x.fpPct))+" · "+int(Math.max(x.fpMeta,x.fpPct)*x.c3)+" FPs","hi")+
     row("FPs a entregar em 2027","",r.fpFazer>0?int(r.fpFazer)+" ("+int(r.fpMes)+" por mês)":'<span class="flag ok">Meta já atingida</span>')+
     row("Modelo de Servir hoje",x.msv?"Do passo 1":"Sem índice no Louro em outubro: preencha no passo 1",x.msv?pct(x.msv):'<span class="flag mid">Sem dado</span>')+
     row("Modelo de Servir em dez/2027","Meta do escritório: 80%",inp("msvMeta","pct"))+
@@ -517,7 +517,7 @@ function guard(){ // sem confirm(): avisa e pede um segundo clique
 }
 function loadInputs(id){
   const d=defaults(ADV[id]), p=PLANS[id];
-  if(p&&p.inputs){const s=p.inputs; for(const k in d){ if(s[k]!==undefined){ if(Array.isArray(d[k])){ if(Array.isArray(s[k])&&s[k].length===d[k].length) d[k]=s[k].slice(); } else d[k]=s[k]; } } }
+  if(p&&p.inputs){const s=p.inputs; for(const k in d){ if(k==="fpPct"&&s.c3===undefined)continue; if(s[k]!==undefined){ if(Array.isArray(d[k])){ if(Array.isArray(s[k])&&s[k].length===d[k].length) d[k]=s[k].slice(); } else d[k]=s[k]; } } }
   return d;
 }
 function setView(v){
@@ -587,12 +587,12 @@ function teamAgg(t){
   let saved=0;
   list.forEach(([id,a])=>{const x=loadInputs(id), r=calc(x,a); if(PLANS[id])saved++;
     H.pl+=x.net; H.rec+=r.recAtual; H.nnm+=a.nnm||0; if(x.roa>=META.roa-1e-9)H.dR++; if((a.nnm||0)>=META.cap)H.dC++;
-    if(x.msv>0){H.msv+=x.msv;H.msvN++} if(x.sau>0){H.sau+=x.sau;H.sauN++} H.cli+=x.cli; H.fp+=x.fpPct*x.cli;
+    if(x.msv>0){H.msv+=x.msv;H.msvN++} if(x.sau>0){H.sau+=x.sau;H.sauN++} H.cli+=x.cli; H.c3=(H.c3||0)+x.c3; H.fp+=x.fpPct*x.c3;
     P.pl+=r.netAlvo; P.rec+=r.recAlvo; P.cap+=r.capMes; if(x.roaAlvo>=META.roa-1e-9)P.dR++; if(r.capMes>=META.cap)P.dC++;
-    P.msv+=Math.max(x.msvMeta,x.msv); if(x.sau>0||x.sauMeta>0){P.sau+=Math.max(x.sauMeta,x.sau);P.sauN++} P.fp+=Math.max(x.fpMeta,x.fpPct)*x.cli; P.pa+=x.pa; P.carta+=x.carta;});
+    P.msv+=Math.max(x.msvMeta,x.msv); if(x.sau>0||x.sauMeta>0){P.sau+=Math.max(x.sauMeta,x.sau);P.sauN++} P.fp+=Math.max(x.fpMeta,x.fpPct)*x.c3; P.pa+=x.pa; P.carta+=x.carta;});
   return {n:list.length,saved,
-    hoje:{pl:H.pl,rec:H.rec,roa:H.pl?H.rec*12/H.pl:0,cap:H.nnm/n,dispR:H.dR/n,dispC:H.dC/n,msv:H.msvN?H.msv/H.msvN*100:0,sau:H.sauN?H.sau/H.sauN:0,fp:H.cli?H.fp/H.cli:0},
-    plan:{pl:P.pl,rec:P.rec,roa:P.pl?P.rec*12/P.pl:0,cap:P.cap/n,dispR:P.dR/n,dispC:P.dC/n,msv:P.msv/n*100,sau:P.sauN?P.sau/P.sauN:0,fp:H.cli?P.fp/H.cli:0,pa:P.pa,carta:P.carta}};
+    hoje:{pl:H.pl,rec:H.rec,roa:H.pl?H.rec*12/H.pl:0,cap:H.nnm/n,dispR:H.dR/n,dispC:H.dC/n,msv:H.msvN?H.msv/H.msvN*100:0,sau:H.sauN?H.sau/H.sauN:0,fp:H.c3?H.fp/H.c3:0},
+    plan:{pl:P.pl,rec:P.rec,roa:P.pl?P.rec*12/P.pl:0,cap:P.cap/n,dispR:P.dR/n,dispC:P.dC/n,msv:P.msv/n*100,sau:P.sauN?P.sau/P.sauN:0,fp:H.c3?P.fp/H.c3:0,pa:P.pa,carta:P.carta}};
 }
 const normN=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\s+/g," ").trim();
 function liderAdv(nome){const k=normN(nome); if(!k)return null; const e=Object.entries(ADV).find(([,a])=>normN(a.n)===k); return e?e[0]:null}
@@ -644,7 +644,7 @@ function renderLider(){
     tr("Assessores captando ≥ R$ 800 mil/mês","Dispersão de captação",dF(H.dispC)+" · "+Math.round(H.dispC*A.n),dF(P.dispC)+" · "+Math.round(P.dispC*A.n),lin("dispC","pct",P.dispC),"45%")+
     tr("Modelo de Servir da equipe (pontos)","Média dos índices dos assessores",msvF(H.msv),msvF(P.msv),lin("msv","pts",P.msv),"60 · 70 · 80")+
     tr("Saúde do Cliente","Fora do modelo de remuneração",H.sau?pct(H.sau,0):"Sem dado",P.sau?pct(P.sau,0):"Sem dado",lin("sau","pct",P.sau||.6),"60%")+
-    tr("% da base com planejamento financeiro","Fora do modelo de remuneração",pct(H.fp,0),pct(P.fp,0),lin("fp","pct",P.fp||0),"50%")+
+    tr("% dos clientes acima de R$ 300 mil com FP","Fora do modelo de remuneração",pct(H.fp,0),pct(P.fp,0),lin("fp","pct",P.fp||0),"50%")+
     tr("Seguros: prêmio anual em 2027","Soma do passo 3 dos assessores","",brl(P.pa),lin("pa","brl",P.pa||0),"")+
     tr("Consórcio: cartas em 2027","Soma do passo 3 dos assessores","",brl(P.carta),lin("carta","brl",P.carta||0),"")+`</tbody>`;
   $("lMetasNote").textContent=(A.saved<A.n?`${A.n-A.saved} assessor(es) ainda sem plano salvo: a soma usa as sugestões iniciais deles. `:"")+"Quando a sua meta fica acima da soma dos planos, a diferença precisa sair de algum assessor: revise os planos com eles.";
