@@ -3013,11 +3013,13 @@
     var concluido = 0;
     var captacao = function(d){ return (d.tipo || TYPE_OPTIONS[0]).indexOf("Captação") === 0; };
     var grupos = nomes.concat(lider ? [RESG_LIDER] : []).map(function(n){
-      var g = { nome:n, qtd:0, aberto:0, mes:0, venc:0, erro:0, deals:[] };
+      var g = { nome:n, qtd:0, aberto:0, mes:0, venc:0, erro:0, feitos:0, feito:0, deals:[] };
       getPipeline(team, n).forEach(function(d){
         var v = Number(d.valor) || 0;
         if(d.estagio === STAGE_DONE){
           if((d.previsao || "").slice(0,7) === m && captacao(d) && v < PIPE_ERRO) concluido += v;
+          g.feitos++;
+          if(captacao(d) && v < PIPE_ERRO) g.feito += v;
           return;
         }
         g.qtd++; g.deals.push(d);
@@ -3039,6 +3041,8 @@
     var nomeLider = lider && lider !== RESG_LIDER ? lider+" (líder)" : RESG_LIDER;
     var stat = function(cls, rotulo, v){ return '<div class="resg-stat '+cls+'"><span>'+rotulo+'</span><b>'+resgDinheiro(v)+'</b></div>'; };
     var cel = function(v, cls){ return '<td class="num'+(v && cls ? ' '+cls : '')+'">'+(v ? resgDinheiro(v) : "—")+'</td>'; };
+    // quantidade de concluídos e, se houver, o valor captado (desde o início)
+    var celFeito = function(qtd, v){ return '<td class="num">'+(qtd ? qtd+(v ? ' · '+resgDinheiro(v) : '') : "—")+'</td>'; };
     box.innerHTML = '<div class="pipeline-section">'+
       '<div class="pipeline-head"><div><h3>Pipeline da equipe · '+resgMesLabel(m)+'</h3>'+
       '<p class="desc">'+comNegocio+' de '+nomes.length+' assessores com negócio em aberto. Clique na linha para ver os negócios. Os valores somam só captação.</p></div>'+
@@ -3051,11 +3055,11 @@
         stat("", "Concluído em "+resgMesLabel(m), concluido)+
         '<div class="resg-stat"><span>Conversão ('+conv.feitos+' de '+conv.total+')</span><b>'+pipePct(conv.feitos, conv.total)+'</b></div>'+
       '</div>'+
-      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th class="num">Negócios</th><th class="num">Em aberto</th><th class="num">Previsto em '+resgMesLabel(m)+'</th><th class="num">Vencido</th></tr>'+
+      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th class="num">Abertos</th><th class="num">Em aberto</th><th class="num">Previsto em '+resgMesLabel(m)+'</th><th class="num">Vencido</th><th class="num">Concluído (total)</th></tr>'+
         grupos.map(function(g, i){
-          return '<tr data-nome="'+esc(g.nome)+'" data-i="'+i+'"><td>'+esc(g.nome === RESG_LIDER ? nomeLider : g.nome)+(g.erro ? '<span class="resg-tag"> conferir valor</span>' : '')+'</td><td class="num">'+(g.qtd || "—")+'</td>'+cel(g.aberto)+cel(g.mes)+cel(g.venc, "pipe-venc")+'</tr>';
+          return '<tr data-nome="'+esc(g.nome)+'" data-i="'+i+'"><td>'+esc(g.nome === RESG_LIDER ? nomeLider : g.nome)+(g.erro ? '<span class="resg-tag"> conferir valor</span>' : '')+'</td><td class="num">'+(g.qtd || "—")+'</td>'+cel(g.aberto)+cel(g.mes)+cel(g.venc, "pipe-venc")+celFeito(g.feitos, g.feito)+'</tr>';
         }).join("")+
-        '<tr class="pipe-total"><td>Total</td><td class="num">'+soma("qtd")+'</td>'+cel(soma("aberto"))+cel(soma("mes"))+cel(soma("venc"), "pipe-venc")+'</tr></table></div>'+
+        '<tr class="pipe-total"><td>Total</td><td class="num">'+soma("qtd")+'</td>'+cel(soma("aberto"))+cel(soma("mes"))+cel(soma("venc"), "pipe-venc")+celFeito(soma("feitos"), soma("feito"))+'</tr></table></div>'+
       (verLider ? '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Negócios de '+esc(nomeLider)+'</th><th class="num">Valor</th><th>Estágio</th><th>Previsão</th></tr>'+
         doLider.deals.map(function(d, i){
           return '<tr data-nome="'+esc(RESG_LIDER)+'" data-d="'+i+'"><td>'+esc(d.cliente||"—")+'</td><td class="num">'+(Number(d.valor) ? resgDinheiro(Number(d.valor)) : "—")+'</td><td>'+esc(d.estagio||"—")+'</td><td>'+resgDataCurta(d.previsao)+'</td></tr>';
