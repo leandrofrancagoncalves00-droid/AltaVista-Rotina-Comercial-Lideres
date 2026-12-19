@@ -474,6 +474,10 @@
   .resg-faltam{font-size:11.5px;color:var(--ink-500);}
   .resg-aviso{font-size:12.5px;font-weight:700;color:var(--critical);}
   .resg-form{display:flex;flex-direction:column;gap:10px;}
+  #teamPipeline{margin-top:14px;}
+  #teamPipeline .pipeline-section{display:flex;flex-direction:column;gap:12px;}
+  .resg-table td.pipe-venc{color:var(--critical);font-weight:700;}
+  .pipe-todos{align-self:flex-start;}
   #overviewResgates,#teamResgates{margin-top:14px;margin-bottom:14px;}
 
   .prev-notes-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;flex-direction:column;gap:6px;}
@@ -688,6 +692,7 @@
     <p class="team-summary" id="teamSummary"></p>
     <div id="leaderPlanoBlock"></div>
     <div id="leaderCarteiraWrap" hidden><button type="button" class="leader-carteira-head" id="leaderCarteiraHead"></button><div id="leaderCarteiraBlock"></div></div>
+    <div id="teamPipeline"></div>
     <div id="teamResgates"></div>
     <div class="advisor-list" id="advisorList"></div>
   </section>
@@ -2035,6 +2040,7 @@
     }
 
     renderLeaderCarteira(currentTeam);
+    renderTeamPipeline();
     renderTeamResgates();
 
     var advisors = ADVISORS.filter(function(a){ return a.equipe===currentTeam; })
@@ -2923,7 +2929,7 @@
     Array.prototype.forEach.call(box.querySelectorAll("tr[data-i]"), function(tr_){
       tr_.addEventListener("click", function(){
         var x = linhas[Number(tr_.getAttribute("data-i"))];
-        if(x.nome !== RESG_LIDER){ showAdvisor(team, x.nome); return; }
+        if(x.nome !== RESG_LIDER){ showAdvisor(team, x.nome); $("advisorView").scrollIntoView(); return; }
         resgForm = { team:team, dono:RESG_LIDER, id:x.r.id, cliente:x.r.cliente||"", valor:x.r.valor||"", data:x.r.data||"", motivo:x.r.motivo||"", status:x.r.status||"Programado", acao:x.r.acao||"" };
         renderTeamResgates();
       });
@@ -2952,6 +2958,138 @@
       resgForm = null;
       resgGravar(team, f.dono, getResgates(team, f.dono).filter(function(r){ return r.id !== f.id; }));
       renderTeamResgates();
+    });
+  }
+
+  // ---- Pipeline da equipe (mesmo formato do quadro de resgates) ----
+  var pipeForm = null;   // formulário aberto (mantido entre redesenhos da tela)
+  var pipeTodos = "";    // equipe com a lista completa aberta
+  var PIPE_LINHAS = 10;
+  var PIPE_ERRO = 1e8;   // daqui para cima é quase sempre erro de digitação: fica fora das somas
+  function pipeFormHtml(f, nomes, lider){
+    var opt = function(v, txt, sel){ return '<option value="'+esc(v)+'"'+(sel===v?' selected':'')+'>'+esc(txt)+'</option>'; };
+    return '<div class="deal-card resg-form">'+
+      '<div class="deal-fields">'+
+        '<label>De quem é o cliente?<select data-pf="dono"'+(f.id?' disabled':'')+'>'+opt("", "Selecione", f.dono)+
+          (lider ? opt(RESG_LIDER, "Meu cliente ("+lider+")", f.dono) : '')+
+          nomes.map(function(n){ return opt(n, n, f.dono); }).join("")+'</select></label>'+
+        '<label>Cliente / negócio<input type="text" data-pf="cliente" placeholder="Nome ou código da conta" value="'+esc(f.cliente)+'"></label>'+
+        '<label>Tipo<select data-pf="tipo">'+TYPE_OPTIONS.map(function(o){ return opt(o, o, f.tipo); }).join("")+'</select></label>'+
+        (f.tipo === "Outro" ? '<label>Qual?<input type="text" data-pf="tipoOutro" placeholder="Especifique" value="'+esc(f.tipoOutro)+'"></label>' : '')+
+        '<label>Valor (R$)<input type="text" inputmode="numeric" data-pf="valor" placeholder="0" value="'+(f.valor?formatValorDigits(String(f.valor)):"")+'"></label>'+
+        '<label>Estágio<select data-pf="estagio">'+STAGE_OPTIONS.map(function(o){ return opt(o, o, f.estagio); }).join("")+'</select></label>'+
+        '<label>Previsão<input type="date" data-pf="previsao" value="'+esc(f.previsao)+'"></label>'+
+      '</div>'+
+      '<div class="ata-actions"><button type="button" class="btn primary pipe-salvar">Salvar negócio</button><button type="button" class="btn pipe-cancelar">Cancelar</button>'+
+        (f.id ? '<button type="button" class="btn pipe-remover">Remover</button>' : '')+'</div>'+
+    '</div>';
+  }
+  function pipeGravar(team, dono, list){
+    setPipeline(team, dono, list);
+    pushPipeline(team, dono);
+  }
+  function pipeSalvarForm(){
+    var f = pipeForm;
+    if(!f) return;
+    if(!f.dono){ showToast("Escolha de quem é o cliente"); return; }
+    if(!f.cliente.trim()){ showToast("Informe o cliente"); return; }
+    var list = getPipeline(f.team, f.dono).slice();
+    var item = { id: f.id || genId(), cliente: f.cliente.trim(), tipo: f.tipo, tipoOutro: f.tipoOutro, valor: f.valor, estagio: f.estagio, previsao: f.previsao };
+    var achou = false;
+    list = list.map(function(d){ if(f.id && d.id === f.id){ achou = true; return item; } return d; });
+    if(!achou) list.unshift(item);
+    pipeForm = null;
+    pipeGravar(f.team, f.dono, list);
+    renderTeamPipeline();
+    showToast("Negócio salvo");
+  }
+
+  function renderTeamPipeline(){
+    var box = $("teamPipeline"), m = resgMes(), team = currentTeam, lider = resgNomeLider(team), hoje = todayDateStr();
+    var nomes = ADVISORS.filter(function(a){ return a.equipe === team; }).map(function(a){ return a.nome; });
+    var abertos = [], semNegocio = [], concluido = 0;
+    var captacao = function(d){ return (d.tipo || TYPE_OPTIONS[0]).indexOf("Captação") === 0; };
+    nomes.concat([RESG_LIDER]).forEach(function(n){
+      var temAberto = false;
+      getPipeline(team, n).forEach(function(d){
+        var v = Number(d.valor) || 0;
+        if(d.estagio === STAGE_DONE){
+          if((d.previsao || "").slice(0,7) === m && captacao(d) && v < PIPE_ERRO) concluido += v;
+          return;
+        }
+        temAberto = true;
+        abertos.push({ nome:n, d:d, v:v });
+      });
+      if(!temAberto && n !== RESG_LIDER) semNegocio.push(n);
+    });
+    var soma = function(filtro){
+      return abertos.reduce(function(s, x){ return captacao(x.d) && x.v < PIPE_ERRO && filtro(x.d) ? s + x.v : s; }, 0);
+    };
+    var total = soma(function(){ return true; });
+    var doMes = soma(function(d){ return (d.previsao || "").slice(0,7) === m; });
+    var vencido = soma(function(d){ return d.previsao && d.previsao < hoje; });
+    abertos.sort(function(a,b){ return b.v - a.v; });
+    var todos = pipeTodos === team, visiveis = todos ? abertos : abertos.slice(0, PIPE_LINHAS);
+    var f = pipeForm && pipeForm.team === team ? pipeForm : null;
+    var stat = function(cls, rotulo, v){ return '<div class="resg-stat '+cls+'"><span>'+rotulo+'</span><b>'+resgDinheiro(v)+'</b></div>'; };
+    box.innerHTML = '<div class="pipeline-section">'+
+      '<div class="pipeline-head"><div><h3>Pipeline da equipe · '+resgMesLabel(m)+'</h3>'+
+      '<p class="desc">'+(nomes.length-semNegocio.length)+' de '+nomes.length+' assessores com negócio em aberto. Clique na linha para ver ou editar. Os totais somam só captação.</p></div>'+
+      (f ? '' : '<button type="button" class="btn primary pipe-novo">+ Negócio</button>')+'</div>'+
+      (f ? pipeFormHtml(f, nomes, lider) : '')+
+      '<div class="resg-resumo">'+
+        stat("", "Em aberto", total)+
+        stat("revertido", "Previsto em "+resgMesLabel(m), doMes)+
+        stat("aberto", "Vencido", vencido)+
+        stat("", "Concluído em "+resgMesLabel(m), concluido)+
+      '</div>'+
+      (visiveis.length ? '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th>Cliente</th><th class="num">Valor</th><th>Tipo</th><th>Estágio</th><th>Previsão</th></tr>'+
+        visiveis.map(function(x, i){
+          var quem = x.nome === RESG_LIDER ? (lider && lider !== RESG_LIDER ? lider+" (líder)" : RESG_LIDER) : x.nome;
+          var venc = x.d.previsao && x.d.previsao < hoje;
+          var tipo = x.d.tipo === "Outro" ? (x.d.tipoOutro || "Outro") : (x.d.tipo || TYPE_OPTIONS[0]);
+          return '<tr data-nome="'+esc(x.nome)+'" data-i="'+i+'"><td>'+esc(quem)+'</td><td>'+esc(x.d.cliente||"—")+'</td><td class="num">'+(x.v ? resgDinheiro(x.v) : "—")+(x.v >= PIPE_ERRO ? '<span class="resg-tag"> conferir</span>' : '')+'</td><td>'+esc(tipo)+'</td><td>'+esc(x.d.estagio||"—")+'</td><td'+(venc?' class="pipe-venc"':'')+'>'+resgDataCurta(x.d.previsao)+'</td></tr>';
+        }).join("")+'</table></div>' : '<p class="pipeline-empty">Nenhum negócio em aberto.</p>')+
+      (abertos.length > PIPE_LINHAS ? '<button type="button" class="btn pipe-todos">'+(todos ? 'Ver só os '+PIPE_LINHAS+' maiores' : 'Ver todos ('+abertos.length+')')+'</button>' : '')+
+      (semNegocio.length ? '<p class="resg-faltam"><b>Sem pipeline em aberto:</b> '+semNegocio.map(esc).join(", ")+'</p>' : '')+
+    '</div>';
+
+    Array.prototype.forEach.call(box.querySelectorAll("tr[data-i]"), function(tr_){
+      tr_.addEventListener("click", function(){
+        var x = visiveis[Number(tr_.getAttribute("data-i"))];
+        if(x.nome !== RESG_LIDER){ showAdvisor(team, x.nome); $("advisorView").scrollIntoView(); return; }
+        pipeForm = { team:team, dono:RESG_LIDER, id:x.d.id, cliente:x.d.cliente||"", tipo:x.d.tipo||TYPE_OPTIONS[0], tipoOutro:x.d.tipoOutro||"", valor:x.d.valor||"", estagio:x.d.estagio||STAGE_OPTIONS[0], previsao:x.d.previsao||"" };
+        renderTeamPipeline();
+        box.scrollIntoView();
+      });
+    });
+    var mais = box.querySelector(".pipe-todos");
+    if(mais) mais.addEventListener("click", function(){ pipeTodos = todos ? "" : team; renderTeamPipeline(); });
+    var novo = box.querySelector(".pipe-novo");
+    if(novo) novo.addEventListener("click", function(){
+      pipeForm = { team:team, dono:"", id:null, cliente:"", tipo:TYPE_OPTIONS[0], tipoOutro:"", valor:"", estagio:STAGE_OPTIONS[0], previsao:"" };
+      renderTeamPipeline();
+    });
+    if(!f) return;
+    Array.prototype.forEach.call(box.querySelectorAll("[data-pf]"), function(el){
+      el.addEventListener(el.tagName==="SELECT" ? "change" : "input", function(){
+        var campo = el.getAttribute("data-pf");
+        if(campo === "valor"){
+          var digits = el.value.replace(/\D/g,"");
+          el.value = formatValorDigits(digits);
+          f.valor = digits;
+        } else f[campo] = el.value;
+        if(campo === "tipo") renderTeamPipeline();
+      });
+    });
+    box.querySelector(".pipe-salvar").addEventListener("click", pipeSalvarForm);
+    box.querySelector(".pipe-cancelar").addEventListener("click", function(){ pipeForm = null; renderTeamPipeline(); });
+    var rm = box.querySelector(".pipe-remover");
+    if(rm) rm.addEventListener("click", function(){
+      if(!confirm("Remover este negócio? Se ele virou negócio, prefira mudar o Estágio para Concluído.")) return;
+      pipeForm = null;
+      pipeGravar(team, f.dono, getPipeline(team, f.dono).filter(function(d){ return d.id !== f.id; }));
+      renderTeamPipeline();
     });
   }
 
