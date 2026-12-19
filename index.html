@@ -921,7 +921,7 @@
   // outubro); MISSOES_TODOS vale para todos os assessores da empresa.
   var MISSOES_MES_LABEL = "Out/2026";
   var MISSOES_LOOKUP = {};
-  var MISSOES_TODOS = [{ produto:"Captação", tipo:"Missão Outubro", placeholder:"R$ milhões captados" }];
+  var MISSOES_TODOS = [];
   function missoesDoAssessor(equipe, nome){
     if(equipe === "Staff") return [];
     return (MISSOES_LOOKUP[nome] || []).concat(MISSOES_TODOS);
