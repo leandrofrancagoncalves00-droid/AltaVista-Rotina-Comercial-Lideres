@@ -479,6 +479,8 @@
   .resg-table td.pipe-venc{color:var(--critical);font-weight:700;}
   .resg-table tr.pipe-total td{font-weight:700;background:var(--surface-2);}
   #overviewResgates,#teamResgates{margin-top:14px;margin-bottom:14px;}
+  #overviewPipeline{margin-top:14px;}
+  #overviewPipeline .pipeline-section{display:flex;flex-direction:column;gap:12px;}
 
   .prev-notes-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;display:flex;flex-direction:column;gap:6px;}
   .prev-notes-card .pn-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}
@@ -661,6 +663,7 @@
       <span class="hint" id="overviewHint"></span>
     </div>
     <div class="teams-grid" id="teamsGrid"></div>
+    <div id="overviewPipeline"></div>
     <div id="overviewResgates"></div>
   </section>
 
@@ -1981,6 +1984,7 @@
     Array.prototype.forEach.call($("teamsGrid").querySelectorAll(".team-card"), function(btn){
       btn.addEventListener("click", function(){ showTeam(btn.getAttribute("data-team")); });
     });
+    renderOverviewPipeline();
     renderOverviewResgates();
   }
 
@@ -3030,6 +3034,7 @@
     grupos.sort(function(a,b){ return (b.aberto - a.aberto) || (b.qtd - a.qtd) || a.nome.localeCompare(b.nome); });
     var doLider = grupos.filter(function(g){ return g.nome === RESG_LIDER; })[0];
     var verLider = pipeLiderAberto === team && doLider && doLider.qtd;
+    var conv = pipeConversao(team);
     var f = pipeForm && pipeForm.team === team ? pipeForm : null;
     var nomeLider = lider && lider !== RESG_LIDER ? lider+" (líder)" : RESG_LIDER;
     var stat = function(cls, rotulo, v){ return '<div class="resg-stat '+cls+'"><span>'+rotulo+'</span><b>'+resgDinheiro(v)+'</b></div>'; };
@@ -3044,6 +3049,7 @@
         stat("revertido", "Previsto em "+resgMesLabel(m), soma("mes"))+
         stat("aberto", "Vencido", soma("venc"))+
         stat("", "Concluído em "+resgMesLabel(m), concluido)+
+        '<div class="resg-stat"><span>Conversão ('+conv.feitos+' de '+conv.total+')</span><b>'+pipePct(conv.feitos, conv.total)+'</b></div>'+
       '</div>'+
       '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th class="num">Negócios</th><th class="num">Em aberto</th><th class="num">Previsto em '+resgMesLabel(m)+'</th><th class="num">Vencido</th></tr>'+
         grupos.map(function(g, i){
@@ -3099,6 +3105,43 @@
       pipeForm = null;
       pipeGravar(team, f.dono, getPipeline(team, f.dono).filter(function(d){ return d.id !== f.id; }));
       renderTeamPipeline();
+    });
+  }
+
+  // Conversão = negócios concluídos sobre todos os cadastrados (quantidade), desde o início do pipeline.
+  function pipeConversao(team){
+    var x = { total:0, feitos:0, aberto:0 };
+    ADVISORS.filter(function(a){ return a.equipe === team; }).map(function(a){ return a.nome; }).concat([RESG_LIDER]).forEach(function(n){
+      getPipeline(team, n).forEach(function(d){
+        var v = Number(d.valor) || 0;
+        x.total++;
+        if(d.estagio === STAGE_DONE){ x.feitos++; return; }
+        if((d.tipo || TYPE_OPTIONS[0]).indexOf("Captação") === 0 && v < PIPE_ERRO) x.aberto += v;
+      });
+    });
+    return x;
+  }
+  function pipePct(feitos, total){ return total ? Math.round(100 * feitos / total) + "%" : "—"; }
+
+  function renderOverviewPipeline(){
+    var box = $("overviewPipeline");
+    var linhas = TEAMS.map(function(t){ var x = pipeConversao(t); x.team = t; return x; });
+    var soma = function(k){ return linhas.reduce(function(s, x){ return s + x[k]; }, 0); };
+    linhas.sort(function(a,b){
+      return ((b.total ? b.feitos/b.total : -1) - (a.total ? a.feitos/a.total : -1)) || (b.total - a.total) || a.team.localeCompare(b.team);
+    });
+    var linha = function(nome, x){
+      return '<td>'+esc(nome)+'</td><td class="num">'+(x.total || "—")+'</td><td class="num">'+(x.total ? x.feitos : "—")+'</td><td class="num">'+pipePct(x.feitos, x.total)+'</td><td class="num">'+(x.aberto ? resgDinheiro(x.aberto) : "—")+'</td>';
+    };
+    box.innerHTML = '<div class="pipeline-section">'+
+      '<div class="pipeline-head"><div><h3>Conversão do pipeline por equipe</h3>'+
+      '<p class="desc">Negócios concluídos sobre todos os cadastrados, desde o início do pipeline. Clique na equipe para ver os assessores.</p></div></div>'+
+      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Equipe</th><th class="num">Negócios</th><th class="num">Concluídos</th><th class="num">Conversão</th><th class="num">Em aberto</th></tr>'+
+        linhas.map(function(x){ return '<tr data-team="'+esc(x.team)+'">'+linha(x.team, x)+'</tr>'; }).join("")+
+        '<tr class="pipe-total">'+linha("Total", { total:soma("total"), feitos:soma("feitos"), aberto:soma("aberto") })+'</tr></table></div>'+
+    '</div>';
+    Array.prototype.forEach.call(box.querySelectorAll("tr[data-team]"), function(tr_){
+      tr_.addEventListener("click", function(){ showTeam(tr_.getAttribute("data-team")); });
     });
   }
 
