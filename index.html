@@ -2469,15 +2469,6 @@
         '</div>' +
         '<button type="button" class="btn primary sniper-open" data-base="avenue">Fazer o bate da Avenue</button></div>';
     }
-    if(sn.afastados.length){
-      html += '<div class="sniper-card">' +
-        '<div class="sn-title"><span class="eyebrow">Clientes afastados 3.0</span><b>Investback para o cliente voltar</b></div>' +
-        '<div class="sn-stats">' +
-          '<span class="sn-stat"><b>'+sn.afastados.length+'</b>contas afastadas</span>' +
-          '<span class="sn-stat"><b>R$ 900</b>ou 30 mil pontos a cada R$ 100 mil</span>' +
-        '</div>' +
-        '<button type="button" class="btn primary sniper-open" data-base="afastados">Fazer o bate dos afastados</button></div>';
-    }
     if(sn.medicos.length){
       var nMed = sn.medicos.filter(function(c){ return c.p==="M"; }).length;
       html += '<div class="sniper-card">' +
