@@ -452,6 +452,23 @@
   .deal-card.deal-done{background:var(--success-soft);border-color:var(--success);}
   .deal-concluir-btn{flex:none;padding:5px 11px;border-radius:999px;border:1px solid var(--success);background:var(--surface);color:var(--success);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;}
   .deal-concluir-btn:hover{background:var(--success-soft);}
+  .deal-encerrar-btn{flex:none;padding:5px 11px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--ink-500);font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;}
+  .deal-card.deal-lost{opacity:.7;}
+  .deal-card.temp-quente{border-left:4px solid #c8432b;}
+  .deal-card.temp-morno{border-left:4px solid #e5ad32;}
+  .deal-card.temp-frio{border-left:4px solid #2f6ea5;}
+  .deal-aviso{margin:0;font-size:12px;font-weight:700;color:var(--critical);}
+  .temp-legenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;}
+  .temp-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px;background:var(--surface-2);border-radius:var(--radius-sm);padding:10px 12px;font-size:11.5px;color:var(--ink-500);}
+  .temp-item b{font-size:12.5px;color:var(--ink-900);line-height:1.35;}
+  .temp-pill{padding:2px 10px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:#2f6ea5;}
+  .temp-item.temp-quente .temp-pill{background:#c8432b;}
+  .temp-item.temp-morno .temp-pill{background:#e5ad32;color:#1b1b1b;}
+  .temp-ouro{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--ink-900);}
+  .resg-stat.t-quente b{color:#c8432b;}
+  .resg-stat.t-morno b{color:#a87a0d;}
+  .resg-stat.t-frio b{color:#2f6ea5;}
+  .pipe-semt{color:var(--critical);}
   .deal-card.deal-done .deal-concluir-btn{background:var(--success);color:#fff;}
   .pipeline-empty{font-size:12px;color:var(--ink-500);font-style:italic;padding:4px 0;}
   .resg-resumo{display:flex;flex-wrap:wrap;gap:8px;}
@@ -773,6 +790,7 @@
         </div>
         <button type="button" class="btn primary" id="addDealBtn">+ Negócio</button>
       </div>
+      <div id="pipeLegenda"></div>
       <div id="pipelineList" class="pipeline-list"></div>
     </div>
 
@@ -1419,6 +1437,7 @@
         cliente: d.cliente || "", tipo: d.tipo || "", tipo_outro: d.tipoOutro || "",
         valor: (d.valor===""||d.valor===undefined||d.valor===null) ? null : Number(d.valor),
         estagio: d.estagio || "", previsao: d.previsao || "",
+        temperatura: d.temperatura || "", motivo: d.motivo || "",
         updated_at: new Date().toISOString()
       };
     });
@@ -1627,7 +1646,7 @@
           var key = row.equipe + "|" + row.nome;
           pipeline[key] = pipeline[key] || [];
           var localId = String(row.deal_id).split("|").slice(2).join("|") || genId();
-          pipeline[key].push({ id: localId, cliente: row.cliente || "", tipo: row.tipo || "", tipoOutro: row.tipo_outro || "", valor: row.valor===null?"":row.valor, estagio: row.estagio || "", previsao: row.previsao || "" });
+          pipeline[key].push({ id: localId, cliente: row.cliente || "", tipo: row.tipo || "", tipoOutro: row.tipo_outro || "", valor: row.valor===null?"":row.valor, estagio: row.estagio || "", previsao: row.previsao || "", temperatura: row.temperatura || "", motivo: row.motivo || "" });
         });
       } else {
         pipeline = Object.assign({}, store.pipeline || {});
@@ -2625,8 +2644,50 @@
   }
 
   var STAGE_DONE = "Concluído";
-  var STAGE_OPTIONS = ["Prospecção","Reunião de consultoria agendada","Reunião de consultoria realizada","Proposta enviada","Em negociação","Fechamento",STAGE_DONE];
+  var STAGE_OPTIONS = ["Prospecção","Reunião de consultoria agendada","Reunião de consultoria realizada","Proposta enviada","Em negociação","Fechamento",STAGE_DONE,"Encerrado"];
   var TYPE_OPTIONS = ["Captação","Captação por consultoria","Seguro","Consórcio","Outro"];
+  // ---- Temperatura do negócio (quente / morno / frio) ----
+  var TEMP_OPTIONS = ["Quente","Morno","Frio"];
+  var STAGE_LOST = "Encerrado";
+  var MOTIVOS_ENC = ["Cliente desistiu","Foi para outra instituição","Cliente sem retorno","Recurso sem previsão de sair","Cadastro errado ou repetido","Outro"];
+  function pipeFechado(d){ return d.estagio === STAGE_DONE || d.estagio === STAGE_LOST; }
+  function pipeIso(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  // Data padrão do frio: 31/12 do ano (em dezembro, do ano seguinte), para não vencer.
+  function pipeDataFrio(){ var h = todayDateStr(); return (Number(h.slice(0,4)) + (h.slice(5,7) === "12" ? 1 : 0)) + "-12-31"; }
+  // Regra de ouro: quente ou morno vencido não é pipe.
+  function pipeVencido(d){
+    return !pipeFechado(d) && (d.temperatura === "Quente" || d.temperatura === "Morno") && !!d.previsao && d.previsao < todayDateStr();
+  }
+  function pipeAviso(d){
+    if(d.estagio === STAGE_LOST) return d.motivo ? "" : "Informe o motivo do encerramento.";
+    if(d.estagio === STAGE_DONE) return "";
+    var t = d.temperatura, hoje = todayDateStr(), temValor = Number(d.valor) > 0;
+    if(!t) return "Escolha a temperatura: quente, morno ou frio.";
+    if(pipeVencido(d)) return "Vencido não é pipe: atualize a data com uma conversa nova ou encerre com motivo.";
+    if(t === "Quente"){
+      if(!temValor || !d.previsao) return "Quente precisa de valor e data definidos.";
+      if(d.previsao.slice(0,7) !== hoje.slice(0,7)) return "Quente é entrada neste mês. Se for depois, é morno.";
+    }
+    if(t === "Morno"){
+      if(!d.previsao) return "Morno precisa de data prevista real.";
+      var lim = new Date(); lim.setMonth(lim.getMonth()+3);
+      if(d.previsao > pipeIso(lim)) return "Morno é data em até 3 meses. Sem negociação aberta, é frio.";
+    }
+    return "";
+  }
+  function pipeTempCls(d){ return d.temperatura ? " temp-" + d.temperatura.toLowerCase() : ""; }
+  function pipeLegendaHtml(){
+    var item = function(cls, nome, texto, lider){
+      return '<div class="temp-item temp-'+cls+'"><span class="temp-pill">'+nome+'</span><b>'+texto+'</b><span>'+lider+'</span></div>';
+    };
+    return '<div class="temp-legenda">'+
+      item("quente", "Quente", "Entrada prevista neste mês, com valor e data definidos.", "Líder: faz a qualificação, confirma a data e acompanha a entrada.")+
+      item("morno", "Morno", "Negociação ativa, com data prevista real em até 3 meses.", "Líder: descobre o que falta para virar quente. Sem negociação aberta, é frio.")+
+      item("frio", "Frio", "Só mapeamento: recurso conhecido, sem negociação.", "Data padrão: 31/12 do ano. Em dezembro, 31/12 do ano seguinte.")+
+    '</div>'+
+    '<p class="temp-ouro">Regra de ouro: quente ou morno vencido não é pipe. Atualize com conversa nova ou encerre com motivo.</p>';
+  }
+
   function getPipeline(equipe, nome){
     return (store.pipeline && store.pipeline[scheduleKey(equipe,nome)]) || [];
   }
@@ -2646,6 +2707,7 @@
   function renderPipeline(){
     var list = getPipeline(currentTeam, currentAdvisor);
     var box = $("pipelineList");
+    $("pipeLegenda").innerHTML = pipeLegendaHtml();
     if(!list.length){
       box.innerHTML = '<p class="pipeline-empty">Nenhum negócio cadastrado ainda.</p>';
       return;
@@ -2655,13 +2717,18 @@
       var tipo = d.tipo || TYPE_OPTIONS[0];
       var showOther = tipo === "Outro";
       var isDone = d.estagio === STAGE_DONE;
-      return '<div class="deal-card'+(isDone?' deal-done':'')+'" data-idx="'+i+'">'+
+      var isLost = d.estagio === STAGE_LOST, aviso = pipeAviso(d);
+      return '<div class="deal-card'+(isDone?' deal-done':'')+(isLost?' deal-lost':pipeTempCls(d))+'" data-idx="'+i+'">'+
         '<div class="dc-top">'+
           '<input type="text" class="dc-title" data-deal-field="cliente" placeholder="Cliente / negócio" value="'+esc(d.cliente||"")+'">'+
           '<button type="button" class="deal-concluir-btn" data-deal-concluir title="'+(isDone?'Reabrir este pipeline':'Avisar que este pipeline virou negócio')+'">'+(isDone?'✓ Concluído · reabrir':'Concluído')+'</button>'+
+          (isDone ? '' : '<button type="button" class="deal-encerrar-btn" data-deal-encerrar title="'+(isLost?'Reabrir este negócio':'Encerrar sem negócio, informando o motivo')+'">'+(isLost?'Encerrado · reabrir':'Encerrar')+'</button>')+
           '<button type="button" class="del-btn" title="Remover negócio">×</button>'+
         '</div>'+
         '<div class="deal-fields">'+
+          '<label>Temperatura<select data-deal-field="temperatura"><option value="">Selecione</option>'+
+            TEMP_OPTIONS.map(function(o){ return '<option value="'+o+'"'+(d.temperatura===o?' selected':'')+'>'+o+'</option>'; }).join("")+
+          '</select></label>'+
           '<label>Tipo<select data-deal-field="tipo">'+
             TYPE_OPTIONS.map(function(t){ return '<option value="'+esc(t)+'"'+(tipo===t?' selected':'')+'>'+esc(t)+'</option>'; }).join("")+
           '</select></label>'+
@@ -2671,7 +2738,9 @@
             STAGE_OPTIONS.map(function(s){ return '<option value="'+esc(s)+'"'+(d.estagio===s?' selected':'')+'>'+esc(s)+'</option>'; }).join("")+
           '</select></label>'+
           '<label>Previsão<input type="date" data-deal-field="previsao" value="'+esc(d.previsao||"")+'"></label>'+
+          (isLost ? '<label>Motivo<select data-deal-field="motivo"><option value="">Selecione</option>'+MOTIVOS_ENC.map(function(o){ return '<option value="'+esc(o)+'"'+(d.motivo===o?' selected':'')+'>'+esc(o)+'</option>'; }).join("")+'</select></label>' : '')+
         '</div>'+
+        '<p class="deal-aviso"'+(aviso?'':' hidden')+'>'+esc(aviso)+'</p>'+
       '</div>';
     }).join("");
 
@@ -2689,10 +2758,16 @@
           } else {
             list2[idx][field] = el.value;
           }
+          if(field==="temperatura" && el.value==="Frio") list2[idx].previsao = pipeDataFrio();
           setPipeline(currentTeam, currentAdvisor, list2);
           flashSave();
           schedulePipelineSync();
-          if(field==="tipo"){ renderPipeline(); }
+          if(field==="tipo" || field==="temperatura" || field==="estagio" || field==="motivo"){ renderPipeline(); }
+          else {
+            // atualiza só o aviso, para não tirar o foco do campo que está sendo digitado
+            var av = row.querySelector(".deal-aviso"), txt = pipeAviso(list2[idx]);
+            av.textContent = txt; av.hidden = !txt;
+          }
         });
       });
       row.querySelector("[data-deal-concluir]").addEventListener("click", function(){
@@ -2704,6 +2779,18 @@
         flashSave();
         schedulePipelineSync();
         showToast(wasDone ? "Pipeline reaberto" : "Pipeline concluído — virou negócio");
+      });
+      var enc = row.querySelector("[data-deal-encerrar]");
+      if(enc) enc.addEventListener("click", function(){
+        var list2 = getPipeline(currentTeam, currentAdvisor);
+        var estava = list2[idx].estagio === STAGE_LOST;
+        list2[idx].estagio = estava ? STAGE_OPTIONS[0] : STAGE_LOST;
+        if(estava) list2[idx].motivo = "";
+        setPipeline(currentTeam, currentAdvisor, list2);
+        renderPipeline();
+        flashSave();
+        schedulePipelineSync();
+        showToast(estava ? "Negócio reaberto" : "Negócio encerrado — escolha o motivo");
       });
       row.querySelector(".del-btn").addEventListener("click", function(){
         var list2 = getPipeline(currentTeam, currentAdvisor);
@@ -2981,11 +3068,13 @@
           (lider ? opt(RESG_LIDER, "Meu cliente ("+lider+")", f.dono) : '')+
           nomes.map(function(n){ return opt(n, n, f.dono); }).join("")+'</select></label>'+
         '<label>Cliente / negócio<input type="text" data-pf="cliente" placeholder="Nome ou código da conta" value="'+esc(f.cliente)+'"></label>'+
+        '<label>Temperatura<select data-pf="temperatura">'+opt("", "Selecione", f.temperatura)+TEMP_OPTIONS.map(function(o){ return opt(o, o, f.temperatura); }).join("")+'</select></label>'+
         '<label>Tipo<select data-pf="tipo">'+TYPE_OPTIONS.map(function(o){ return opt(o, o, f.tipo); }).join("")+'</select></label>'+
         (f.tipo === "Outro" ? '<label>Qual?<input type="text" data-pf="tipoOutro" placeholder="Especifique" value="'+esc(f.tipoOutro)+'"></label>' : '')+
         '<label>Valor (R$)<input type="text" inputmode="numeric" data-pf="valor" placeholder="0" value="'+(f.valor?formatValorDigits(String(f.valor)):"")+'"></label>'+
         '<label>Estágio<select data-pf="estagio">'+STAGE_OPTIONS.map(function(o){ return opt(o, o, f.estagio); }).join("")+'</select></label>'+
         '<label>Previsão<input type="date" data-pf="previsao" value="'+esc(f.previsao)+'"></label>'+
+        (f.estagio === STAGE_LOST ? '<label>Motivo<select data-pf="motivo">'+opt("", "Selecione", f.motivo)+MOTIVOS_ENC.map(function(o){ return opt(o, o, f.motivo); }).join("")+'</select></label>' : '')+
       '</div>'+
       '<div class="ata-actions"><button type="button" class="btn primary pipe-salvar">Salvar negócio</button><button type="button" class="btn pipe-cancelar">Cancelar</button>'+
         (f.id ? '<button type="button" class="btn pipe-remover">Remover</button>' : '')+'</div>'+
@@ -3001,7 +3090,9 @@
     if(!f.dono){ showToast("Escolha de quem é o cliente"); return; }
     if(!f.cliente.trim()){ showToast("Informe o cliente"); return; }
     var list = getPipeline(f.team, f.dono).slice();
-    var item = { id: f.id || genId(), cliente: f.cliente.trim(), tipo: f.tipo, tipoOutro: f.tipoOutro, valor: f.valor, estagio: f.estagio, previsao: f.previsao };
+    var item = { id: f.id || genId(), cliente: f.cliente.trim(), tipo: f.tipo, tipoOutro: f.tipoOutro, valor: f.valor, estagio: f.estagio, previsao: f.previsao, temperatura: f.temperatura, motivo: f.estagio === STAGE_LOST ? f.motivo : "" };
+    var aviso = pipeAviso(item);
+    if(aviso){ showToast(aviso); return; }
     var achou = false;
     list = list.map(function(d){ if(f.id && d.id === f.id){ achou = true; return item; } return d; });
     if(!achou) list.unshift(item);
@@ -3017,7 +3108,7 @@
     var concluido = 0;
     var captacao = function(d){ return (d.tipo || TYPE_OPTIONS[0]).indexOf("Captação") === 0; };
     var grupos = nomes.concat(lider ? [RESG_LIDER] : []).map(function(n){
-      var g = { nome:n, qtd:0, aberto:0, mes:0, venc:0, erro:0, feitos:0, feito:0, deals:[] };
+      var g = { nome:n, qtd:0, aberto:0, quente:0, morno:0, frio:0, venc:0, erro:0, semT:0, feitos:0, feito:0, deals:[] };
       getPipeline(team, n).forEach(function(d){
         var v = Number(d.valor) || 0;
         if(d.estagio === STAGE_DONE){
@@ -3026,12 +3117,15 @@
           if(captacao(d) && v < PIPE_ERRO) g.feito += v;
           return;
         }
+        if(d.estagio === STAGE_LOST) return;
         g.qtd++; g.deals.push(d);
+        if(!d.temperatura) g.semT++;
         if(v >= PIPE_ERRO){ g.erro++; return; }
         if(!captacao(d)) return;
+        if(d.temperatura !== "Frio" && d.previsao && d.previsao < hoje) g.venc += v;
+        if(pipeVencido(d)) return;
         g.aberto += v;
-        if((d.previsao || "").slice(0,7) === m) g.mes += v;
-        if(d.previsao && d.previsao < hoje) g.venc += v;
+        if(d.temperatura) g[d.temperatura.toLowerCase()] += v;
       });
       return g;
     });
@@ -3049,29 +3143,32 @@
     var celFeito = function(qtd, v){ return '<td class="num">'+(qtd ? qtd+(v ? ' · '+resgDinheiro(v) : '') : "—")+'</td>'; };
     box.innerHTML = '<div class="pipeline-section">'+
       '<div class="pipeline-head"><div><h3>Pipeline da equipe · '+resgMesLabel(m)+'</h3>'+
-      '<p class="desc">'+comNegocio+' de '+nomes.length+' assessores com negócio em aberto. Clique na linha para ver os negócios. Os valores somam só captação.</p></div>'+
+      '<p class="desc">'+comNegocio+' de '+nomes.length+' assessores com negócio em aberto. Clique na linha para ver os negócios. Os valores somam só captação.'+(soma("semT") ? ' <b class="pipe-semt">'+soma("semT")+' negócio'+(soma("semT")===1?'':'s')+' sem temperatura.</b>' : '')+'</p></div>'+
       (f ? '' : '<button type="button" class="btn primary pipe-novo">+ Negócio</button>')+'</div>'+
+      pipeLegendaHtml()+
       (f ? pipeFormHtml(f, nomes, lider) : '')+
       '<div class="resg-resumo">'+
         stat("", "Em aberto", soma("aberto"))+
-        stat("revertido", "Previsto em "+resgMesLabel(m), soma("mes"))+
+        stat("t-quente", "Quente", soma("quente"))+
+        stat("t-morno", "Morno", soma("morno"))+
+        stat("t-frio", "Frio (mapeamento)", soma("frio"))+
         stat("aberto", "Vencido", soma("venc"))+
         stat("", "Concluído em "+resgMesLabel(m), concluido)+
         '<div class="resg-stat"><span>Conversão ('+conv.feitos+' de '+conv.total+')</span><b>'+pipePct(conv.feitos, conv.total)+'</b></div>'+
       '</div>'+
-      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th class="num">Abertos</th><th class="num">Em aberto</th><th class="num">Previsto em '+resgMesLabel(m)+'</th><th class="num">Vencido</th><th class="num">Concluído (total)</th></tr>'+
+      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Assessor</th><th class="num">Abertos</th><th class="num">Em aberto</th><th class="num">Quente</th><th class="num">Morno</th><th class="num">Frio</th><th class="num">Vencido</th><th class="num">Concluído (total)</th></tr>'+
         grupos.map(function(g, i){
-          return '<tr data-nome="'+esc(g.nome)+'" data-i="'+i+'"><td>'+esc(g.nome === RESG_LIDER ? nomeLider : g.nome)+(g.erro ? '<span class="resg-tag"> conferir valor</span>' : '')+'</td><td class="num">'+(g.qtd || "—")+'</td>'+cel(g.aberto)+cel(g.mes)+cel(g.venc, "pipe-venc")+celFeito(g.feitos, g.feito)+'</tr>';
+          return '<tr data-nome="'+esc(g.nome)+'" data-i="'+i+'"><td>'+esc(g.nome === RESG_LIDER ? nomeLider : g.nome)+(g.erro ? '<span class="resg-tag"> conferir valor</span>' : '')+(g.semT ? '<span class="resg-tag"> '+g.semT+' sem temperatura</span>' : '')+'</td><td class="num">'+(g.qtd || "—")+'</td>'+cel(g.aberto)+cel(g.quente)+cel(g.morno)+cel(g.frio)+cel(g.venc, "pipe-venc")+celFeito(g.feitos, g.feito)+'</tr>';
         }).join("")+
-        '<tr class="pipe-total"><td>Total</td><td class="num">'+soma("qtd")+'</td>'+cel(soma("aberto"))+cel(soma("mes"))+cel(soma("venc"), "pipe-venc")+celFeito(soma("feitos"), soma("feito"))+'</tr></table></div>'+
-      (verLider ? '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Negócios de '+esc(nomeLider)+'</th><th class="num">Valor</th><th>Estágio</th><th>Previsão</th></tr>'+
+        '<tr class="pipe-total"><td>Total</td><td class="num">'+soma("qtd")+'</td>'+cel(soma("aberto"))+cel(soma("quente"))+cel(soma("morno"))+cel(soma("frio"))+cel(soma("venc"), "pipe-venc")+celFeito(soma("feitos"), soma("feito"))+'</tr></table></div>'+
+      (verLider ? '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Negócios de '+esc(nomeLider)+'</th><th class="num">Valor</th><th>Temperatura</th><th>Estágio</th><th>Previsão</th></tr>'+
         doLider.deals.map(function(d, i){
-          return '<tr data-nome="'+esc(RESG_LIDER)+'" data-d="'+i+'"><td>'+esc(d.cliente||"—")+'</td><td class="num">'+(Number(d.valor) ? resgDinheiro(Number(d.valor)) : "—")+'</td><td>'+esc(d.estagio||"—")+'</td><td>'+resgDataCurta(d.previsao)+'</td></tr>';
+          return '<tr data-nome="'+esc(RESG_LIDER)+'" data-d="'+i+'"><td>'+esc(d.cliente||"—")+'</td><td class="num">'+(Number(d.valor) ? resgDinheiro(Number(d.valor)) : "—")+'</td><td>'+esc(d.temperatura||"—")+'</td><td>'+esc(d.estagio||"—")+'</td><td'+(pipeVencido(d)?' class="pipe-venc"':'')+'>'+resgDataCurta(d.previsao)+'</td></tr>';
         }).join("")+'</table></div>' : '')+
     '</div>';
 
     var novoForm = function(dono){
-      pipeForm = { team:team, dono:dono, id:null, cliente:"", tipo:TYPE_OPTIONS[0], tipoOutro:"", valor:"", estagio:STAGE_OPTIONS[0], previsao:"" };
+      pipeForm = { team:team, dono:dono, id:null, cliente:"", tipo:TYPE_OPTIONS[0], tipoOutro:"", valor:"", estagio:STAGE_OPTIONS[0], previsao:"", temperatura:"", motivo:"" };
       renderTeamPipeline();
     };
     Array.prototype.forEach.call(box.querySelectorAll("tr[data-i]"), function(tr_){
@@ -3086,7 +3183,7 @@
     Array.prototype.forEach.call(box.querySelectorAll("tr[data-d]"), function(tr_){
       tr_.addEventListener("click", function(){
         var d = doLider.deals[Number(tr_.getAttribute("data-d"))];
-        pipeForm = { team:team, dono:RESG_LIDER, id:d.id, cliente:d.cliente||"", tipo:d.tipo||TYPE_OPTIONS[0], tipoOutro:d.tipoOutro||"", valor:d.valor||"", estagio:d.estagio||STAGE_OPTIONS[0], previsao:d.previsao||"" };
+        pipeForm = { team:team, dono:RESG_LIDER, id:d.id, cliente:d.cliente||"", tipo:d.tipo||TYPE_OPTIONS[0], tipoOutro:d.tipoOutro||"", valor:d.valor||"", estagio:d.estagio||STAGE_OPTIONS[0], previsao:d.previsao||"", temperatura:d.temperatura||"", motivo:d.motivo||"" };
         renderTeamPipeline();
         box.scrollIntoView();
       });
@@ -3102,7 +3199,8 @@
           el.value = formatValorDigits(digits);
           f.valor = digits;
         } else f[campo] = el.value;
-        if(campo === "tipo") renderTeamPipeline();
+        if(campo === "temperatura" && el.value === "Frio") f.previsao = pipeDataFrio();
+        if(campo === "tipo" || campo === "temperatura" || campo === "estagio") renderTeamPipeline();
       });
     });
     box.querySelector(".pipe-salvar").addEventListener("click", pipeSalvarForm);
@@ -3124,6 +3222,7 @@
         var v = Number(d.valor) || 0;
         x.total++;
         if(d.estagio === STAGE_DONE){ x.feitos++; return; }
+        if(d.estagio === STAGE_LOST || pipeVencido(d)) return;
         if((d.tipo || TYPE_OPTIONS[0]).indexOf("Captação") === 0 && v < PIPE_ERRO) x.aberto += v;
       });
     });
@@ -4172,7 +4271,7 @@
 
   $("addDealBtn").addEventListener("click", function(){
     var list = getPipeline(currentTeam, currentAdvisor);
-    list.unshift({ id: genId(), cliente:"", tipo:TYPE_OPTIONS[0], valor:"", estagio:STAGE_OPTIONS[0], previsao:"" });
+    list.unshift({ id: genId(), cliente:"", tipo:TYPE_OPTIONS[0], valor:"", estagio:STAGE_OPTIONS[0], previsao:"", temperatura:"", motivo:"" });
     setPipeline(currentTeam, currentAdvisor, list);
     renderPipeline();
     pushPipeline(currentTeam, currentAdvisor);

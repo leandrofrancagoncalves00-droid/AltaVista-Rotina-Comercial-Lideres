@@ -97,3 +97,6 @@ alter table resgates enable row level security;
 
 drop policy if exists "anon full access" on resgates;
 create policy "anon full access" on resgates for all using (true) with check (true);
+
+-- Temperatura do pipeline (quente/morno/frio) e motivo de encerramento. Rodado em 21/12/2026.
+alter table pipeline_deals add column if not exists temperatura text default '', add column if not exists motivo text default '';
