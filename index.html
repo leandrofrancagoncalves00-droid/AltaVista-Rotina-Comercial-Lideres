@@ -4381,6 +4381,19 @@
     try{
       var params = new URLSearchParams(window.location.search);
       var teamParam = params.get("equipe");
+      // ?equipe=<equipe>&assessor=<nome>[&ir=pipeline]: abre direto no assessor (links do Insight do Líder).
+      var advParam = params.get("assessor");
+      if(teamParam && TEAMS.indexOf(teamParam) !== -1 && advParam){
+        var nzLink = function(s){ return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim(); };
+        var adv = ADVISORS.filter(function(a){ return a.equipe===teamParam && nzLink(a.nome)===nzLink(advParam); })[0];
+        if(adv){
+          showAdvisor(teamParam, adv.nome);
+          if(params.get("ir") === "pipeline"){
+            setTimeout(function(){ var sec = $("pipelineList") && $("pipelineList").closest(".pipeline-section"); if(sec) sec.scrollIntoView({ block: "start" }); }, 400);
+          }
+          return;
+        }
+      }
       if(teamParam && TEAMS.indexOf(teamParam) !== -1){ showTeam(teamParam); return; }
     }catch(e){}
     renderAll();
