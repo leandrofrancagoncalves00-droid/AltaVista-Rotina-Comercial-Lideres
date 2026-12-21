@@ -3215,15 +3215,21 @@
   }
 
   // Conversão = negócios concluídos sobre todos os cadastrados (quantidade), desde o início do pipeline.
+  // Quente, morno e frio: R$ de captação em aberto, mesma regra da tabela da equipe (sem vencido nem valor a conferir).
   function pipeConversao(team){
-    var x = { total:0, feitos:0, aberto:0 };
+    var x = { total:0, feitos:0, aberto:0, quente:0, morno:0, frio:0, semT:0 };
     ADVISORS.filter(function(a){ return a.equipe === team; }).map(function(a){ return a.nome; }).concat([RESG_LIDER]).forEach(function(n){
       getPipeline(team, n).forEach(function(d){
         var v = Number(d.valor) || 0;
         x.total++;
         if(d.estagio === STAGE_DONE){ x.feitos++; return; }
-        if(d.estagio === STAGE_LOST || pipeVencido(d)) return;
-        if((d.tipo || TYPE_OPTIONS[0]).indexOf("Captação") === 0 && v < PIPE_ERRO) x.aberto += v;
+        if(d.estagio === STAGE_LOST) return;
+        if(!d.temperatura) x.semT++;
+        if(pipeVencido(d)) return;
+        if((d.tipo || TYPE_OPTIONS[0]).indexOf("Captação") === 0 && v < PIPE_ERRO){
+          x.aberto += v;
+          if(d.temperatura) x[d.temperatura.toLowerCase()] += v;
+        }
       });
     });
     return x;
@@ -3238,14 +3244,16 @@
       return ((b.total ? b.feitos/b.total : -1) - (a.total ? a.feitos/a.total : -1)) || (b.total - a.total) || a.team.localeCompare(b.team);
     });
     var linha = function(nome, x){
-      return '<td>'+esc(nome)+'</td><td class="num">'+(x.total || "—")+'</td><td class="num">'+(x.total ? x.feitos : "—")+'</td><td class="num">'+pipePct(x.feitos, x.total)+'</td><td class="num">'+(x.aberto ? resgDinheiro(x.aberto) : "—")+'</td>';
+      var cel = function(v){ return '<td class="num">'+(v ? resgDinheiro(v) : "—")+'</td>'; };
+      return '<td>'+esc(nome)+'</td><td class="num">'+(x.total || "—")+'</td><td class="num">'+(x.total ? x.feitos : "—")+'</td><td class="num">'+pipePct(x.feitos, x.total)+'</td>'+
+        cel(x.aberto)+cel(x.quente)+cel(x.morno)+cel(x.frio)+'<td class="num">'+(x.semT ? '<span class="resg-tag">'+x.semT+'</span>' : "—")+'</td>';
     };
     box.innerHTML = '<div class="pipeline-section">'+
       '<div class="pipeline-head"><div><h3>Conversão do pipeline por equipe</h3>'+
-      '<p class="desc">Negócios concluídos sobre todos os cadastrados, desde o início do pipeline. Clique na equipe para ver os assessores.</p></div></div>'+
-      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Equipe</th><th class="num">Negócios</th><th class="num">Concluídos</th><th class="num">Conversão</th><th class="num">Em aberto</th></tr>'+
+      '<p class="desc">Negócios concluídos sobre todos os cadastrados, desde o início do pipeline. Quente, morno e frio somam a captação em aberto (sem os vencidos); sem temperatura conta os negócios abertos que ainda não foram classificados. Clique na equipe para ver os assessores.</p></div></div>'+
+      '<div class="resg-table-wrap"><table class="resg-table"><tr><th>Equipe</th><th class="num">Negócios</th><th class="num">Concluídos</th><th class="num">Conversão</th><th class="num">Em aberto</th><th class="num">Quente</th><th class="num">Morno</th><th class="num">Frio</th><th class="num">Sem temperatura</th></tr>'+
         linhas.map(function(x){ return '<tr data-team="'+esc(x.team)+'">'+linha(x.team, x)+'</tr>'; }).join("")+
-        '<tr class="pipe-total">'+linha("Total", { total:soma("total"), feitos:soma("feitos"), aberto:soma("aberto") })+'</tr></table></div>'+
+        '<tr class="pipe-total">'+linha("Total", { total:soma("total"), feitos:soma("feitos"), aberto:soma("aberto"), quente:soma("quente"), morno:soma("morno"), frio:soma("frio"), semT:soma("semT") })+'</tr></table></div>'+
     '</div>';
     Array.prototype.forEach.call(box.querySelectorAll("tr[data-team]"), function(tr_){
       tr_.addEventListener("click", function(){ showTeam(tr_.getAttribute("data-team")); });
