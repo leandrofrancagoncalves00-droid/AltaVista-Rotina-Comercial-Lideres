@@ -40,6 +40,11 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .who h2{font-size:21px;font-weight:800}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
 .chip.saved{background:var(--effort);color:var(--effort-ink)}
+.regf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}
+.regf label{display:block;font-weight:600;margin-bottom:4px}
+.regf .w{grid-column:1/-1}
+.regf textarea.txt{min-height:110px}
+@media (max-width:860px){.regf{grid-template-columns:minmax(0,1fr)}}
 .chip.dirty{background:var(--input);color:var(--warn)}
 .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-width:0}
@@ -191,7 +196,8 @@ select.lin{font-size:13.5px;padding:5px 8px;background:var(--input);border-color
   </section>
 
   <section id="viewLider" hidden>
-    <div class="who"><h2 id="lName"></h2><span class="sub" id="lTeam"></span><span class="chip" id="lStatus">Sugestão inicial</span></div>
+    <div class="who"><h2 id="lName"></h2><span class="sub" id="lTeam"></span><span class="chip" id="lStatus">Sugestão inicial</span><button class="btn" id="btnReg" aria-expanded="false" aria-controls="regBox" style="margin-left:auto">Registro da reunião</button></div>
+    <div class="card full" id="regBox" hidden style="margin-bottom:14px"></div>
     <div class="legend">
       <span><span class="sw" style="background:var(--input)"></span>Sua meta: começa com a soma dos planos dos assessores (borda tracejada) e vira sua quando você muda</span>
       <span><span class="sw" style="background:var(--accent-soft)"></span>Soma dos planos: atualiza sozinha quando um assessor salva</span>
@@ -780,7 +786,8 @@ function renderLStatus(){
 }
 function openLider(t,{push=true}={}){
   if(ldirty&&lcur&&lcur!==t){ if(!(lPending&&Date.now()-lPending<6000)){lPending=Date.now();$("lSaveInfo").textContent="Há alterações não salvas. Salve, ou escolha de novo para descartar.";$("selEq").value=lcur;history.replaceState(null,"","#lider-"+slug(lcur));return} lPending=null; }
-  lcur=t; linputs=loadL(t); ldirty=false; $("selEq").value=t;
+  if(lcur&&lcur!==t&&!regLeave()){ $("selEq").value=lcur; history.replaceState(null,"","#lider-"+slug(lcur)); return }
+  const same=lcur===t; lcur=t; linputs=loadL(t); ldirty=false; $("selEq").value=t; if(same)renderReg(); else regReset();
   const h="#lider-"+slug(t); if(push&&location.hash!==h)history.replaceState(null,"",h);
   setView("lider");
 }
@@ -806,6 +813,51 @@ $("btnLSave").addEventListener("click",async()=>{
   catch(e){ btn.textContent="Salvar plano do líder"; const c=e&&e.code; if(c==="permission_denied"||c==="not_granted")canWrite=false; $("lSaveInfo").textContent=canWrite?"Não foi possível salvar agora. Tente de novo em instantes.":"Você não tem permissão para salvar aqui. Peça acesso de edição ao dono da página."; btn.disabled=!canWrite; }
 });
 $("tabLider").addEventListener("click",()=>openLider($("selEq").value));
+
+/* ---------- registro das reuniões de planejamento com o líder: coleção "reunioes", um documento por reunião, separado do plano do líder */
+const REG_SIT=["Aprovado","Aprovado com ajustes","A refazer"];
+const REG_F=[["resumo","Resumo da conversa","O que foi discutido e a visão do líder para 2027"],["numeros","Números discutidos","Metas, diferenças e de onde vem o resultado"],["combLider","Combinados do líder","Um por linha: o quê e até quando"],["combDir","Combinados da diretoria","Um por linha: o quê, quem e até quando"],["ajustes","Ajustes no plano","O que o líder ficou de rever no plano"],["proximo","Para a próxima conversa","O que levar e o que cobrar"]];
+let REUN={}, regOpen=false, regId=null, reg=null, regDirty=false, regSaving=false, regArm=0;
+const regHoje=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const regDt=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||"")?s.split("-").reverse().join("/"):"sem data";
+const regList=t=>Object.entries(REUN).filter(([,d])=>d.equipe===t).sort((a,b)=>String(b[1].data).localeCompare(String(a[1].data))||(b[1].updatedAt||0)-(a[1].updatedAt||0));
+function regLoad(id){ regId=id; reg=Object.assign({data:regHoje(),part:"",sit:"",resumo:"",numeros:"",combLider:"",combDir:"",ajustes:"",proximo:"",acomp:""},id&&REUN[id]||{}); regDirty=false; }
+function regBtn(){ const n=lcur?regList(lcur).length:0; $("btnReg").textContent="Registro da reunião"+(n?" ("+n+")":""); $("btnReg").setAttribute("aria-expanded",String(regOpen)); }
+function regInfo(m){ const el=$("regInfo"); if(!el)return; el.textContent=m||(!canWrite?"Você não tem permissão para salvar aqui.":regDirty?"Há alterações não salvas neste registro.":regId?"Salvo em "+new Date(reg.updatedAt).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"}):"Registro novo, ainda não salvo."); $("btnRegSave").disabled=!canWrite||!regDirty||regSaving; }
+function renderReg(){
+  regBtn(); const box=$("regBox"); box.hidden=!regOpen; if(!regOpen){box.innerHTML="";return}
+  const L=regList(lcur);
+  box.innerHTML=`<header style="flex-wrap:wrap"><h2>Registro da reunião de planejamento</h2><span class="sub">Quem abre esta página vê este registro. Não escreva aqui avaliações confidenciais de pessoas.</span></header>
+   ${L.length?`<div class="opts" style="margin-bottom:14px">${L.map(([id,d])=>`<button type="button" data-regid="${esc(id)}" aria-pressed="${id===regId}">Reunião de ${esc(regDt(d.data))}</button>`).join("")}<button type="button" data-regid="" aria-pressed="${!regId}">+ Nova reunião</button></div>`:""}
+   <div class="regf"><div><label for="rg_data">Data da reunião</label><input class="txt" type="date" id="rg_data" data-rg="data" value="${esc(reg.data)}"></div>
+   <div><label for="rg_part">Participantes</label><input class="txt" id="rg_part" data-rg="part" value="${esc(reg.part)}" placeholder="Quem participou"></div>
+   <div class="w"><label>Situação do plano</label><div class="opts">${REG_SIT.map(x=>`<button type="button" data-regsit="${x}" aria-pressed="${reg.sit===x}">${x}</button>`).join("")}</div></div>
+   ${REG_F.map(([k,l,p])=>`<div><label for="rg_${k}">${l}</label><textarea class="txt" id="rg_${k}" data-rg="${k}" placeholder="${p}">${esc(reg[k])}</textarea></div>`).join("")}
+   <div><label for="rg_acomp">Data do próximo acompanhamento</label><input class="txt" type="date" id="rg_acomp" data-rg="acomp" value="${esc(reg.acomp)}"></div></div>
+   <div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:flex-end;margin-top:14px"><span class="sub" id="regInfo" role="status" style="margin-right:auto"></span><button class="btn" id="btnRegClose">Fechar</button><button class="btn primary" id="btnRegSave">Salvar registro</button></div>`;
+  box.querySelectorAll("textarea").forEach(x=>{x.style.height=Math.max(110,x.scrollHeight+4)+"px"}); regInfo();
+}
+function regLeave(){ if(!regDirty||Date.now()-regArm<6000){regArm=0;return true} regArm=Date.now(); regInfo("Há alterações não salvas no registro. Salve, ou clique de novo para descartar."); return false; }
+function regReset(){ regOpen=false; reg=null; regId=null; regDirty=false; renderReg(); }
+$("btnReg").addEventListener("click",()=>{ if(regOpen){ if(regLeave())regReset(); return } const l=regList(lcur); regLoad(l.length?l[0][0]:null); regOpen=true; renderReg(); });
+$("regBox").addEventListener("input",e=>{const k=e.target.dataset.rg; if(!k||!reg)return; reg[k]=e.target.value; regDirty=true; regInfo();});
+$("regBox").addEventListener("click",async e=>{
+  const b=e.target.closest("button"); if(!b||!reg||regSaving)return;
+  if(b.dataset.regsit){ reg.sit=reg.sit===b.dataset.regsit?"":b.dataset.regsit; regDirty=true; b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.regsit===reg.sit))); regInfo(); return }
+  if(b.dataset.regid!==undefined){ if((b.dataset.regid||null)!==regId&&regLeave()){regLoad(b.dataset.regid||null); renderReg();} return }
+  if(b.id==="btnRegClose"){ if(regLeave())regReset(); return }
+  if(b.id!=="btnRegSave"||!db||!regDirty)return;
+  if(!reg.data){regInfo("Informe a data da reunião antes de salvar.");return}
+  const r=reg, t=lcur, id=regId||slug(t)+"__"+Date.now(), d={equipe:t,lider:linputs.lider||"",updatedAt:Date.now()};
+  ["data","part","sit","acomp"].concat(REG_F.map(x=>x[0])).forEach(k=>d[k]=r[k]||""); const snap=JSON.stringify(r);
+  regSaving=true; b.textContent="Salvando…"; regInfo("Salvando…"); let err=null;
+  try{ await db.doc("reunioes/"+id).set(d); }catch(x){err=x}
+  regSaving=false; if(!err)REUN[id]=d;
+  if(reg!==r){regBtn();return}   // trocou de equipe durante o salvamento
+  if(err){ b.textContent="Salvar registro"; regInfo("Não foi possível salvar o registro. Tente de novo em instantes."); return }
+  regId=id; r.updatedAt=d.updatedAt; if(JSON.stringify(Object.assign({},r,{updatedAt:undefined}))===JSON.stringify(Object.assign(JSON.parse(snap),{updatedAt:undefined}))){regDirty=false; renderReg();} else {b.textContent="Salvar registro"; regInfo();}
+});
+window.addEventListener("beforeunload",e=>{ if(regDirty){e.preventDefault(); e.returnValue="";} });
 
 /* ---------- PDI dos assistentes (Daily Banker e Middle Office) */
 const A_LVL=[[0,"—"],[1,"1 · Iniciante"],[2,"2 · Em desenvolvimento"],[3,"3 · Autônomo"],[4,"4 · Referência"]];
@@ -1011,6 +1063,10 @@ async function boot(){
   db.collection("assist_resp").onSnapshot(s=>{   // respostas que o assistente deu pelo link dele (pdi-assistente.html)
     ARESP={}; s.forEach(doc=>{const d=doc.data(); if(d&&d.aid)ARESP[d.aid]=d});
     if(BASE&&view==="assist"){ if(acur&&!adirty)renderA(); else renderAList(); }
+  },()=>{});
+  db.collection("reunioes").onSnapshot(s=>{
+    REUN={}; s.forEach(doc=>{REUN[doc.id]=doc.data()});
+    if(!BASE||!lcur||regSaving)return; if(regOpen&&!regDirty){ if(regId&&REUN[regId]&&REUN[regId].updatedAt!==reg.updatedAt){regLoad(regId);renderReg();} else if(!regId){const l=regList(lcur); if(l.length){regLoad(l[0][0]);renderReg();}} } regBtn();
   },()=>{});
   db.collection("lideres").onSnapshot(s=>{
     LIDERES={}; s.forEach(doc=>{LIDERES[doc.id]=doc.data()});
